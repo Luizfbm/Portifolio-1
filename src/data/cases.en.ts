@@ -15,6 +15,113 @@ export type CaseText = Pick<CaseStudy, 'context' | 'headline' | 'summary' | 'rea
 };
 
 export const casesEn: Record<string, CaseText> = {
+  fixa: {
+    context: 'Personal app in production',
+    headline: 'The material from my courses turns into daily review on my iPhone, even offline.',
+    summary:
+      'Fixa is the PWA I use so I stop forgetting what I study. I upload a photo of my notebook, a PDF, an Excalidraw drawing or code, an LLM writes flashcards and exercises, I approve them in the Queue, and FSRS scheduling, like Anki’s, decides what comes back each day. Studying runs on the device, syncs with my own server, and Claude works with it over MCP.',
+    readings: [
+      { label: 'delivery', value: '48 PRs in three days' },
+      { label: 'tests', value: '819 in Vitest + end to end' },
+      { label: 'scheduling', value: 'FSRS-7, 90% retention' },
+      { label: 'AI', value: 'ZDR, no training on the data' }
+    ],
+    repoLabel: 'Repository',
+    story:
+      'I take long courses, like System Design, algorithms, AWS and my college classes, and I used to forget what I had seen a few weeks later. The material was scattered across notebook photos, Excalidraw drawings, PDFs and code, and turning all that into flashcards by hand was too much work. In Fixa each file becomes a Source, the AI proposes the items and nothing reaches my study until I approve it. A session is built for one hand and no typing, for the 20 to 30 minutes a day before I move on to new material, and every item shows where it came from.',
+    glossary: [
+      {
+        term: 'PWA',
+        body: 'Progressive Web App: a website you install on your phone’s home screen that opens like an app, with its own icon, and works without internet. Fixa does not go through the App Store.'
+      },
+      {
+        term: 'Source',
+        body: 'A file I upload (a photo, a PDF, an Excalidraw drawing, text or code) or a text Claude sends. Every generated item points to the source it came from.'
+      },
+      {
+        term: 'Study item',
+        body: 'The smallest thing you review: a flashcard, a multiple choice question, a true or false statement, or a blank you fill by picking an option, with no typing.'
+      },
+      {
+        term: 'Approval Queue',
+        body: 'Where the items the AI generated wait for me to approve, edit or discard them. Only approved items enter my study.'
+      },
+      {
+        term: 'Spaced repetition and FSRS',
+        body: 'Spaced repetition schedules each item to come back close to the moment I would forget it. FSRS is the algorithm that estimates that moment, the same one Anki offers.'
+      },
+      {
+        term: 'Local-first',
+        body: 'The app keeps its data on the device itself and works without a network. The server gets the changes when the connection comes back and keeps the official copy.'
+      },
+      {
+        term: 'MCP',
+        body: 'Model Context Protocol, the protocol that lets an assistant like Claude use another system’s tools. Over MCP, and with my authorization, Claude reads and changes Fixa’s courses, sources and items.'
+      },
+      {
+        term: 'ZDR',
+        body: 'Zero Data Retention: the AI provider keeps nothing of what it received once it answers. Every Fixa call requires it and forbids the data from being used for training.'
+      }
+    ],
+    screensNote:
+      'Running locally with sample data. In dev the LLM is a fake, so I wrote the Queue items by hand in place of the placeholder text it returns.',
+    screens: [
+      {
+        alt: 'Three Fixa screens on an iPhone in dark mode: Today with 20 items to review and 6 waiting for approval, an answered multiple choice question with the right option marked and its explanation, and the Queue with a flashcard generated from lru-cache.ts and the Discard, Edit and Approve buttons.',
+        caption:
+          'On the iPhone, where the app lives: Today, a quick exercise graded on the spot with its explanation, and the Queue with a generated item waiting for approval.'
+      },
+      {
+        alt: 'The Queue on desktop: on the left the sources lru-cache.ts and teorema-cap.md, with three items each; on the right the generated flashcard and the Discard, Edit and Approve buttons with the D, E and A keys.',
+        caption: 'The Queue on desktop, with the sources beside it. Every action has its own key, and the card also swipes to either side.'
+      },
+      {
+        alt: 'See in source opened over the Queue: the file lru-cache.ts with numbered lines and line 2, where the item came from, highlighted.',
+        caption: 'See in source opens the original at the spot the item came from. Here it is line 2 of the code; in a PDF it is the page, in a drawing it is the block.'
+      }
+    ],
+    architecture: {
+      alt: 'Fixa diagram with the iPhone PWA and Claude as clients, the Hono server with the API, generation, sync and MCP, data in SQLite and Cloudflare R2, the LLM through OpenRouter and the shared domain module.',
+      caption:
+        'The PWA studies on the device, with IndexedDB, and talks to the server through a cursor-based sync. The server is a single Hono process: the API with Google or GitHub sign-in, a worker that sends each source to the LLM, the sync and the MCP endpoint for Claude. SQLite keeps the official copy, R2 keeps the originals, and the study engine is the same module on both sides.'
+    },
+    points: [
+      {
+        title: 'Nothing gets in without approval',
+        body: 'Each source goes to the LLM on its own, through a worker inside the server itself, and the queue is the sources table in SQLite. What comes back goes through validation in plain TypeScript: four distinct options, a blank with its marker and a right answer that does not give itself away by being the longest. An item that fails is dropped, and the rest waits in the Queue.'
+      },
+      {
+        title: 'See in source',
+        body: 'Every item keeps an anchor: the PDF page, the lines of the text or the block of the drawing. One tap opens the original at that spot, with pdf.js for PDFs and the same Excalidraw reader that feeds the LLM. Anything already opened stays in Cache Storage and opens offline.'
+      },
+      {
+        title: 'Truly local-first',
+        body: 'Items, answers and whatever has not been uploaded yet live in IndexedDB, and the service worker caches the whole app. Sync is an endpoint of my own with a cursor: answers are append-only, items follow the last edit, and a device that lost everything rebuilds its history from the server.'
+      },
+      {
+        title: 'Scheduling recomputed',
+        body: 'FSRS-7 picks the next interval, with Anki’s 1 and 10 minute learning steps. The schedule is not stored: it comes from the answer history, replayed in order, which is why the device and the server arrive at the same Today.'
+      },
+      {
+        title: 'Claude over MCP',
+        body: 'Fixa is a remote MCP server, with the OAuth 2.1 authorization server in the same process: PKCE, client metadata documents by URL and tokens stored only as hashes. There are 21 tools for Claude to read and change courses, sources, items, Today and Progress. Whatever it deletes stays in Recently deleted for 7 days.'
+      },
+      {
+        title: 'Privacy',
+        body: 'The LLM key lives only on the server. Every call goes out with data collection denied and zero retention, and a test checks that for every source type. Each call is logged with the provider that served it, the tokens and the cost.'
+      },
+      {
+        title: 'Operations',
+        body: 'Every PR runs typecheck, lint, the engine and API suites and the end-to-end tests in WebKit. On main, the Docker image goes through a smoke test, is pushed to GHCR tagged with the commit and is deployed by a self-hosted runner on the VPS, behind a Cloudflare Tunnel with no open port. Rolling back is switching the tag, and SQLite is backed up to Google Drive every day.'
+      },
+      {
+        title: 'Built with AI agents',
+        body: 'I wrote the spec and the decisions before the code, and the screens were designed in pen.dev. Each ticket became an issue: a Claude agent implemented it with TDD in its own worktree, a Gemini reviewer read the PR after CI went green, and the merge only happened once the screen was checked in the browser. From the first commit, on 5 December 2026, to the 48th pull request took three days.'
+      }
+    ],
+    closing:
+      'The AI does the repetitive part, reading the material and proposing the items, and nothing reaches my study without going through me.'
+  },
   'chrono-crash': {
     context: 'Full-stack challenge',
     headline: 'A crash game with real money flows, realtime and observability.',

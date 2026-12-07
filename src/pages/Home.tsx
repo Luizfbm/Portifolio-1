@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { person, useSite } from '../data/site';
 import { useUi } from '../data/ui';
 import { Education, Experience, Section, StackBand } from '../components/sections';
+import { ProductFeature } from '../components/ProductFeature';
 import { SiteHeader } from '../components/SiteHeader';
 import { StudioStage } from '../components/StudioStage';
 import { SweepLink } from '../components/SweepLink';
@@ -24,6 +25,10 @@ export default function Home() {
         <StudioStage />
 
         <WordReveal text={positioning} note={positioningNote} title={t.positioningTitle} />
+
+        <Section id="produto" title={t.sections.produto.title} aside={t.sections.produto.aside}>
+          <ProductFeature />
+        </Section>
 
         <Section id="experiencia" title={t.sections.experiencia.title} aside={t.sections.experiencia.aside}>
           <Experience />

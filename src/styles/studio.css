@@ -1062,6 +1062,123 @@
   color: var(--ink);
 }
 
+/* ------------------------------------------------------------------ produto */
+
+/* O Fixa na home: texto à esquerda, as telas do iPhone à direita. */
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(1.75rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+.product__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink-2);
+}
+
+/* O ponto é da família da foto: prata, não verde de "online". */
+.product__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.product__name {
+  margin-top: clamp(0.9rem, 2vh, 1.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  font-weight: 660;
+  font-stretch: 108%;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.product__promise {
+  margin-top: clamp(0.9rem, 2vh, 1.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 560;
+  font-stretch: 104%;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.product__pitch {
+  margin-top: 0.8rem;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: var(--step-sub);
+}
+
+.product__lang {
+  margin-top: 0.9rem;
+}
+
+.product__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: clamp(1.35rem, 3vh, 2rem);
+}
+
+.product__built-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--step-sub);
+  font-weight: 600;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 0.15rem;
+  transition: border-color var(--dur-fast) var(--ease-light);
+}
+
+.product__built-link:hover,
+.product__built-link:focus-visible {
+  border-bottom-color: currentColor;
+}
+
+.product__built-link svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.product__built-link:hover svg,
+.product__built-link:focus-visible svg {
+  transform: translateX(0.18rem);
+}
+
+.product__frame {
+  display: block;
+  border: 1px solid var(--rule);
+  line-height: 0;
+  overflow: hidden;
+}
+
+.product__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ------------------------------------------------------------------ toolbox */
 
 /* Na home, uma linha curta por ferramenta; o detalhe mora na página dela. */
@@ -1690,11 +1807,33 @@
     display: block;
     grid-area: nav;
     margin-left: 0;
+    min-width: 0;
   }
 
+  /* Seis itens não cabem numa linha de celular: a faixa rola de lado, e as
+     bordas esmaecem para mostrar que tem mais. */
   .bar__nav ul {
-    gap: 0.1rem 1rem;
-    flex-wrap: wrap;
+    gap: 0 1rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--gutter),
+      #000 calc(100% - var(--gutter)),
+      transparent
+    );
+  }
+
+  .bar__nav ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bar__nav li {
+    flex: none;
   }
 
   .bar__nav a {

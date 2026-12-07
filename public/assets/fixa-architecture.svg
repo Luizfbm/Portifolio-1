@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitetura do Fixa</title>
+  <desc id="desc">Diagrama do Fixa com a PWA no iPhone e o Claude como clientes, o servidor Hono com API, geração, sincronização e MCP, os dados em SQLite e Cloudflare R2, a LLM pelo OpenRouter e o módulo de domínio compartilhado.</desc>
+  <style>
+    .bg { fill: #101111; }
+    .zone { fill: #151718; stroke: #34393d; stroke-width: 2; }
+    .service { fill: #191c1e; stroke: #dedede; stroke-width: 1.5; }
+    .gateway { fill: #10151f; stroke: #00d75f; stroke-width: 1.8; }
+    .data { fill: #121b16; stroke: #00d75f; stroke-width: 1.5; }
+    .ai { fill: #111827; stroke: #60a5fa; stroke-width: 1.8; }
+    .headline { fill: #f3f3f0; font: 700 22px "SFMono-Regular", Consolas, monospace; }
+    .zone-title { fill: #f3f3f0; font: 700 18px "SFMono-Regular", Consolas, monospace; paint-order: stroke; stroke: #151718; stroke-width: 12px; stroke-linejoin: round; }
+    .node-title { fill: #f3f3f0; font: 700 18px "SFMono-Regular", Consolas, monospace; text-anchor: middle; }
+    .node-small { fill: #c8cdd0; font: 13px "SFMono-Regular", Consolas, monospace; text-anchor: middle; }
+    .muted { fill: #9ba3aa; font: 13px "SFMono-Regular", Consolas, monospace; }
+    .edge-label { fill: #9ba3aa; font: 12px "SFMono-Regular", Consolas, monospace; text-anchor: middle; }
+    .green { fill: #00d75f; font: 700 14px "SFMono-Regular", Consolas, monospace; }
+    .line { stroke: #9ba3aa; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+    .strong-line { stroke: #00d75f; stroke-width: 2; fill: none; marker-end: url(#arrow-green); }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#9ba3aa"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L8,3 z" fill="#00d75f"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1400" height="860"/>
+
+  <text class="green" x="56" y="48">$ claude mcp add --transport http fixa https://fixa.luizfbm.win/mcp</text>
+  <text class="headline" x="56" y="82">Fixa - do material do curso à revisão de todo dia no iPhone</text>
+  <text class="muted" x="56" y="108">o estudo roda no aparelho, o servidor guarda a cópia oficial e a IA só gera o que passa pela Fila</text>
+
+  <rect class="zone" x="52" y="140" width="1296" height="150"/>
+
+  <rect class="service" x="90" y="200" width="270" height="68"/>
+  <text class="node-title" x="225" y="229">Subir fonte</text>
+  <text class="node-small" x="225" y="249">foto, PDF, Excalidraw, código</text>
+
+  <rect class="service" x="405" y="200" width="270" height="68"/>
+  <text class="node-title" x="540" y="229">Hoje e sessão</text>
+  <text class="node-small" x="540" y="249">Fila, Ver na fonte, offline</text>
+
+  <rect class="gateway" x="720" y="200" width="270" height="68"/>
+  <text class="node-title" x="855" y="229">IndexedDB</text>
+  <text class="node-small" x="855" y="249">itens e respostas offline</text>
+
+  <rect class="ai" x="1035" y="200" width="275" height="68"/>
+  <text class="node-title" x="1172.5" y="229">Claude</text>
+  <text class="node-small" x="1172.5" y="249">claude.ai e Claude Code</text>
+
+  <path class="line" d="M675 234 H720"/>
+
+  <rect class="zone" x="52" y="330" width="1296" height="150"/>
+
+  <rect class="gateway" x="90" y="375" width="270" height="68"/>
+  <text class="node-title" x="225" y="404">API</text>
+  <text class="node-small" x="225" y="424">login Google ou GitHub</text>
+
+  <rect class="service" x="405" y="375" width="270" height="68"/>
+  <text class="node-title" x="540" y="404">Geração</text>
+  <text class="node-small" x="540" y="424">até 3 fontes por vez</text>
+
+  <rect class="gateway" x="720" y="375" width="270" height="68"/>
+  <text class="node-title" x="855" y="404">Sync</text>
+  <text class="node-small" x="855" y="424">a última edição vence</text>
+
+  <rect class="ai" x="1035" y="375" width="275" height="68"/>
+  <text class="node-title" x="1172.5" y="404">/mcp</text>
+  <text class="node-small" x="1172.5" y="424">OAuth 2.1 próprio, 21 tools</text>
+
+  <path class="line" d="M360 409 H405"/>
+
+  <rect class="zone" x="52" y="520" width="1296" height="150"/>
+
+  <rect class="data" x="90" y="570" width="270" height="68"/>
+  <text class="node-title" x="225" y="599">Cloudflare R2</text>
+  <text class="node-small" x="225" y="619">o original de cada fonte</text>
+
+  <rect class="ai" x="405" y="570" width="270" height="68"/>
+  <text class="node-title" x="540" y="599">OpenRouter</text>
+  <text class="node-small" x="540" y="619">Gemini 4 Hydrogen, ZDR</text>
+
+  <rect class="data" x="720" y="570" width="270" height="68"/>
+  <text class="node-title" x="855" y="599">SQLite</text>
+  <text class="node-small" x="855" y="619">a cópia oficial do estudo</text>
+
+  <rect class="data" x="1035" y="570" width="275" height="68"/>
+  <text class="node-title" x="1172.5" y="599">Google Drive</text>
+  <text class="node-small" x="1172.5" y="619">7 diários, 4 semanais, 6 mensais</text>
+
+  <path class="line" d="M990 604 H1035"/>
+
+  <rect class="zone" x="52" y="710" width="1296" height="120"/>
+
+  <rect class="service" x="90" y="760" width="330" height="58"/>
+  <text class="node-title" x="255" y="787">Motor de estudo</text>
+  <text class="node-small" x="255" y="807">FSRS-7 com os passos do Anki</text>
+
+  <rect class="service" x="535" y="760" width="330" height="58"/>
+  <text class="node-title" x="700" y="787">Validação dos itens</text>
+  <text class="node-small" x="700" y="807">o item que não passa é descartado</text>
+
+  <rect class="service" x="980" y="760" width="330" height="58"/>
+  <text class="node-title" x="1145" y="787">Regras da sincronização</text>
+  <text class="node-small" x="1145" y="807">o que vence e o que volta</text>
+
+  <path class="line" d="M225 268 V375"/>
+  <path class="strong-line" d="M855 268 V375"/>
+  <path class="line" d="M1172.5 268 V375"/>
+  <text class="edge-label" x="895" y="320">cursor</text>
+  <path class="line" d="M225 443 V570"/>
+  <path class="line" d="M540 443 V570"/>
+  <path class="strong-line" d="M855 443 V570"/>
+  <path class="line" d="M1172.5 443 C1172.5 510 1040 520 990 570"/>
+  <text class="edge-label" x="595" y="510">JSON Schema estrito</text>
+  <text class="zone-title" x="80" y="173">Clientes: a PWA no iPhone (Vite + React + service worker) e o Claude</text>
+  <text class="zone-title" x="80" y="363">Servidor (Hono em Node, num container na VPS)</text>
+  <text class="zone-title" x="80" y="553">Dados e serviços</text>
+  <text class="zone-title" x="80" y="743">@fixa/dominio: TypeScript puro, o mesmo no aparelho e no servidor</text>
+</svg>

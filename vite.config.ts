@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { getCases } from './src/data/cases';
+import { getProduct } from './src/data/product';
 import { getTools } from './src/data/toolbox';
 import type { Locale } from './src/lib/locale';
 
@@ -41,6 +42,16 @@ function pages(): Page[] {
   ];
   for (const locale of ['pt', 'en'] as const) {
     const prefix = locale === 'en' ? '/en' : '';
+    const product = getProduct(locale);
+    list.push({
+      file: `${prefix}${product.path}.html`.slice(1),
+      locale,
+      path: `${prefix}${product.path}`,
+      alternate: locale === 'en' ? product.path : `/en${product.path}`,
+      title: `${product.name} · ${product.promise.replace(/\.$/, '')} · Luiz Filipe Miranda`,
+      description: product.seoDescription,
+      image: `/og/${product.slug}.jpg`
+    });
     for (const study of getCases(locale)) {
       const path = `${prefix}/cases/${study.slug}`;
       list.push({

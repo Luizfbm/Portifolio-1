@@ -30,6 +30,214 @@ export type CaseStudy = {
   closing: string;
 };
 
+/**
+ * O Fixa virou produto: não entra na lista de cases. O case técnico mora na parte
+ * "Como construí" da página do produto, em /fixa.
+ */
+const fixa: CaseStudy = {
+  slug: 'fixa',
+  name: 'Fixa',
+  context: 'App pessoal em produção',
+  headline: 'O material dos meus cursos vira revisão de todo dia no iPhone, mesmo sem internet.',
+  summary:
+    'Fixa é a PWA que eu uso para não esquecer o que estudo. Subo foto do caderno, PDF, desenho do Excalidraw ou código, uma LLM gera flashcards e exercícios, eu aprovo na Fila e um agendamento FSRS, como o do Anki, decide o que volta em cada dia. O estudo roda no aparelho, sincroniza com um servidor próprio, e o Claude mexe nele pelo MCP.',
+  readings: [
+    { label: 'entrega', value: '48 PRs em três dias' },
+    { label: 'testes', value: '819 no Vitest + ponta a ponta' },
+    { label: 'agendamento', value: 'FSRS-7, retenção de 90%' },
+    { label: 'IA', value: 'ZDR, sem treino com os dados' }
+  ],
+  stack: ['TypeScript', 'React', 'PWA', 'Hono', 'SQLite', 'MCP', 'OpenRouter', 'Cloudflare R2', 'Docker', 'Playwright'],
+  links: [],
+  story:
+    'Faço cursos longos, como System Design, algoritmos, AWS e as matérias da faculdade, e esquecia o que tinha visto poucas semanas depois. O material ficava espalhado entre fotos de caderno, desenhos no Excalidraw, PDFs e código, e transformar isso em flashcard à mão dava trabalho demais. No Fixa, cada arquivo vira uma Fonte, a IA propõe os itens e nada entra no estudo sem eu aprovar. A sessão é feita para uma mão só, sem digitar, nos 20 a 30 minutos do dia antes de ver conteúdo novo, e cada item mostra de onde saiu.',
+  glossary: [
+    {
+      term: 'PWA',
+      body: 'Progressive Web App: um site que se instala na tela de início do celular e abre como app, com ícone próprio e funcionando sem internet. O Fixa não passa pela App Store.'
+    },
+    {
+      term: 'Fonte',
+      body: 'Um arquivo que eu subo (foto, PDF, desenho do Excalidraw, texto ou código) ou um texto que o Claude manda. Todo item gerado aponta para a fonte de onde saiu.'
+    },
+    {
+      term: 'Item de estudo',
+      body: 'A menor coisa que se revisa: um flashcard, uma múltipla escolha, um verdadeiro ou falso, ou uma lacuna que se completa escolhendo a opção, sem digitar.'
+    },
+    {
+      term: 'Fila de aprovação',
+      body: 'Onde os itens que a IA gerou esperam eu aprovar, editar ou descartar. Só o aprovado entra no estudo.'
+    },
+    {
+      term: 'Repetição espaçada e FSRS',
+      body: 'Repetição espaçada é agendar cada item para voltar perto do momento em que eu o esqueceria. O FSRS é o algoritmo que estima esse momento, o mesmo que o Anki oferece.'
+    },
+    {
+      term: 'Local-first',
+      body: 'O app guarda os dados no próprio aparelho e funciona sem rede. O servidor recebe as mudanças quando a conexão volta e guarda a cópia oficial.'
+    },
+    {
+      term: 'MCP',
+      body: 'Model Context Protocol, o protocolo que deixa um assistente como o Claude usar as ferramentas de outro sistema. Pelo MCP, e com a minha autorização, o Claude lê e altera cursos, fontes e itens do Fixa.'
+    },
+    {
+      term: 'ZDR',
+      body: 'Zero Data Retention: o provedor da IA não guarda o que recebeu depois de responder. Toda chamada do Fixa exige isso e proíbe que os dados sirvam para treino.'
+    }
+  ],
+  screensNote:
+    'Rodando local, com dados de exemplo. No dev a LLM é falsa, então escrevi à mão os itens da Fila no lugar do texto de exemplo que ela devolve.',
+  screens: [
+    {
+      src: '/assets/cases/fixa-iphone.webp',
+      alt: 'Três telas do Fixa no iPhone, no modo escuro: a Hoje com 20 itens para revisar e 6 esperando aprovação, uma múltipla escolha respondida com a alternativa certa marcada e a explicação, e a Fila com um flashcard gerado de lru-cache.ts e os botões Descartar, Editar e Aprovar.',
+      caption:
+        'No iPhone, onde o app mora: a Hoje, um exercício rápido corrigido na hora com a explicação, e a Fila com um item gerado esperando aprovação.'
+    },
+    {
+      src: '/assets/cases/fixa-fila.webp',
+      alt: 'A Fila no desktop: à esquerda as fontes lru-cache.ts e teorema-cap.md, com três itens cada; à direita o flashcard gerado e os botões Descartar, Editar e Aprovar com as teclas D, E e A.',
+      caption: 'A Fila no desktop, com as fontes ao lado. Cada ação tem a sua tecla, e o cartão também sai para os lados com o arrasto.'
+    },
+    {
+      src: '/assets/cases/fixa-ver-na-fonte.webp',
+      alt: 'O Ver na fonte aberto sobre a Fila: o arquivo lru-cache.ts com as linhas numeradas e a linha 2, de onde saiu o item, marcada.',
+      caption: 'O Ver na fonte abre o original no ponto de onde o item saiu. Aqui é a linha 2 do código; num PDF é a página, num desenho é o bloco.'
+    }
+  ],
+  architecture: {
+    src: '/assets/fixa-architecture.svg',
+    alt: 'Diagrama do Fixa com a PWA no iPhone e o Claude como clientes, o servidor Hono com API, geração, sincronização e MCP, os dados em SQLite e Cloudflare R2, a LLM pelo OpenRouter e o módulo de domínio compartilhado.',
+    caption:
+      'A PWA estuda no aparelho, com o IndexedDB, e conversa com o servidor por uma sincronização com cursor. O servidor é um processo Hono só: API com login Google ou GitHub, um trabalhador que manda cada fonte para a LLM, a sincronização e o MCP para o Claude. O SQLite guarda a cópia oficial, o R2 guarda os originais e o motor de estudo é o mesmo módulo nos dois lados.'
+  },
+  points: [
+    {
+      title: 'Nada entra sem aprovação',
+      body: 'Cada fonte vai sozinha para a LLM, num trabalhador dentro do próprio servidor, e a fila é a tabela de fontes no SQLite. O que volta passa por uma validação em TypeScript puro: quatro alternativas distintas, lacuna com o marcador e uma resposta certa que não se entrega por ser a mais longa. O item que não passa é descartado, e o resto espera na Fila.'
+    },
+    {
+      title: 'Ver na fonte',
+      body: 'Todo item guarda uma âncora: a página do PDF, as linhas do texto ou o bloco do desenho. Um toque abre o original naquele ponto, com o pdf.js para PDF e a mesma leitura do Excalidraw que vai para a LLM. O que já foi aberto fica no Cache Storage e abre sem rede.'
+    },
+    {
+      title: 'Local-first de verdade',
+      body: 'Itens, respostas e o que ainda não subiu ficam no IndexedDB, e o service worker guarda o app inteiro. A sincronização é um endpoint próprio com cursor: respostas só se acrescentam, itens seguem a última edição e um aparelho que perdeu tudo reconstrói o histórico pelo servidor.'
+    },
+    {
+      title: 'Agendamento recalculado',
+      body: 'O FSRS-7 decide o próximo intervalo, com os passos de 1 e 10 minutos do Anki. O agendamento não é guardado: sai do histórico de respostas, reaplicado em ordem, e por isso o aparelho e o servidor chegam no mesmo Hoje.'
+    },
+    {
+      title: 'Claude pelo MCP',
+      body: 'O Fixa é um servidor MCP remoto, com o servidor de autorização OAuth 2.1 no mesmo processo: PKCE, documento do cliente por URL e tokens guardados só como hash. São 21 tools para o Claude ler e mexer em cursos, fontes, itens, Hoje e Progresso. O que ele apaga fica 7 dias em Apagados recentemente.'
+    },
+    {
+      title: 'Privacidade',
+      body: 'A chave da LLM fica só no servidor. Toda chamada vai com coleta de dados negada e zero retenção, e um teste confere isso para cada tipo de fonte. Cada chamada fica registrada com o provedor que atendeu, os tokens e o custo.'
+    },
+    {
+      title: 'Operação',
+      body: 'Cada PR roda typecheck, lint, as suítes de motor e API e o ponta a ponta no WebKit. Na main, a imagem Docker passa por um teste de fumaça, vai para o GHCR com a tag do commit e sobe por um runner próprio na VPS, atrás de um Cloudflare Tunnel e sem porta aberta. Voltar uma versão é trocar a tag, e o SQLite tem backup diário no Google Drive.'
+    },
+    {
+      title: 'Feito com agentes de IA',
+      body: 'Escrevi a spec e as decisões antes do código, e as telas foram desenhadas no pen.dev. Cada ticket virou uma issue: um agente Claude implementou com TDD na própria worktree, um revisor Gemini leu o PR depois do CI verde e o merge só entrou com a tela validada no navegador. Do primeiro commit, em 5 de dezembro de 2026, ao 48º pull request foram três dias.'
+    }
+  ],
+  code: [
+    {
+      file: 'motor.ts',
+      lang: 'TypeScript',
+      code: `// Um agendador por retenção desejada. Sem fuzz: o mesmo histórico dá sempre o mesmo agendamento.
+// Passos como no Anki: item novo passa por 1 min e 10 min antes de o FSRS espaçar em dias.
+for (const retencao of new Set([ajustes.retencaoDesejada, ...Object.values(ajustes.retencaoPorCurso)])) {
+  agendadores.set(
+    retencao,
+    await DefaultScheduler({
+      desiredRetention: retencao,
+      learningSteps: ['1m', '10m'],
+      relearningSteps: ['10m'],
+      allowModelOverride: false,
+      enableFuzz: false,
+    }),
+  )
+}
+
+function reaplicar(item: ItemDeEstudo, respostas: Resposta[]): Estado {
+  const ordenadas = respostas.filter((r) => !r.desfeitaEm).sort(porHora)
+  let cartao = cartaoNovo(item)
+  const revisoes: Resposta[] = []
+  for (const resposta of ordenadas) {
+    if (cartao.scheduleStatus === 'review') revisoes.push(resposta)
+    cartao = comNota(item, cartao, resposta)
+  }
+  return { cartao, respostas: ordenadas.map((r) => new Date(r.respondidaEm)), revisoes }
+}`
+    },
+    {
+      file: 'geracao.ts',
+      lang: 'TypeScript',
+      code: `/**
+ * A correta não pode se entregar por ser a mais longa: ela é recusada quando passa da mais longa das
+ * outras em mais da metade (e em mais de 12 caracteres, para não implicar com respostas de uma palavra).
+ */
+function corretaSeEntregaPeloTamanho(opcoes: string[], indice: number): boolean {
+  const correta = opcoes[indice]!.length
+  const maiorDasOutras = Math.max(...opcoes.filter((_, i) => i !== indice).map((o) => o.length))
+  return correta > maiorDasOutras * 1.5 && correta - maiorDasOutras > 12
+}
+
+case 'multipla_escolha': {
+  const enunciado = texto(item.enunciado)
+  const alternativas = listaDeTextos(item.alternativas)
+  if (!enunciado) return { problema: 'múltipla escolha sem enunciado' }
+  if (!alternativas || alternativas.length !== 4) return { problema: 'múltipla escolha sem 4 alternativas' }
+  if (!indiceValido(item.indice_correta, 4)) return { problema: 'múltipla escolha com índice inválido' }
+  if (new Set(alternativas.map(normalizar)).size !== 4) return { problema: 'múltipla escolha com alternativas repetidas' }
+  if (corretaSeEntregaPeloTamanho(alternativas, item.indice_correta)) {
+    return { problema: 'múltipla escolha com a correta bem mais longa que as outras' }
+  }
+  return pronto({ tipo: 'multipla_escolha', enunciado, alternativas, indiceCorreta: item.indice_correta })
+}`
+    },
+    {
+      file: 'openrouter.ts',
+      lang: 'TypeScript',
+      code: `/**
+ * Privacidade: só endpoints que não coletam dados para treino e com Zero Data Retention;
+ * se nenhum servir, a chamada falha em vez de cair noutro. require_parameters garante que o provedor
+ * aceita o response_format, para o schema estrito valer sempre.
+ */
+const PROVEDOR = { data_collection: 'deny', zdr: true, require_parameters: true } as const
+
+async gerarItens(pedido) {
+  const existentes = blocoDosExistentes(pedido.existentes, pedido.mais)
+  const corpo = await chamarComNovasTentativas(
+    JSON.stringify({
+      model: modelo,
+      messages: [{ role: 'user', content: [texto(PROMPT), ...partesDaFonte(pedido), ...(existentes ? [texto(existentes)] : [])] }],
+      response_format: { type: 'json_schema', json_schema: { name: 'itens_de_estudo', strict: true, schema: SCHEMA } },
+      reasoning: { effort: 'medium' },
+      provider: PROVEDOR,
+      ...(pedido.fonte.tipo === 'pdf' ? { plugins: PLUGINS_DE_PDF } : {}),
+    }),
+  )
+  const u = corpo.usage ?? {}
+  const uso: UsoDaLlm = {
+    modelo,
+    provedor: corpo.provider ?? null,
+    tokensEntrada: u.prompt_tokens ?? 0,
+    tokensSaida: u.completion_tokens ?? 0,
+    tokensRaciocinio: u.completion_tokens_details?.reasoning_tokens ?? 0,
+    custoUsd: typeof u.cost === 'number' ? u.cost : null,
+  }`
+    }
+  ],
+  closing:
+    'A IA faz a parte repetitiva, que é ler o material e propor os itens, e nada entra no estudo sem passar por mim.'
+};
+
 export const cases: CaseStudy[] = [
   {
     slug: 'nasa-space-apps-2026',
@@ -904,4 +1112,21 @@ export function renamedSlug(slug: string | undefined): string | undefined {
 
 export function findCase(slug: string | undefined, locale: Locale): CaseStudy | undefined {
   return casesByLocale[locale].find((item) => item.slug === slug);
+}
+
+const fixaByLocale: Record<Locale, CaseStudy> = { pt: fixa, en: translate(fixa) };
+
+/** O case técnico do Fixa, que aparece em "Como construí" na página do produto. */
+export function getFixaCase(locale: Locale): CaseStudy {
+  return fixaByLocale[locale];
+}
+
+/**
+ * Cases que viraram produto e saíram da lista. O endereço antigo leva à página do
+ * produto; em produção o `public/_redirects` já responde 301 antes do app carregar.
+ */
+const movedToProduct: Record<string, string> = { fixa: '/fixa' };
+
+export function productPathFor(slug: string | undefined): string | undefined {
+  return slug ? movedToProduct[slug] : undefined;
 }

@@ -5,7 +5,7 @@ const pt = {
   htmlLang: 'pt-BR',
   title: 'Luiz Filipe Miranda, desenvolvedor full stack',
   skip: 'Pular para o conteúdo',
-  nav: { experiencia: 'Experiência', cases: 'Cases', toolbox: 'Toolbox', stack: 'Stack', contato: 'Contato' },
+  nav: { produto: 'Produto', experiencia: 'Experiência', cases: 'Cases', toolbox: 'Toolbox', stack: 'Stack', contato: 'Contato' },
   navLabel: 'Navegação principal',
   switchTo: 'English',
   switchLabel: 'Ver o site em inglês',
@@ -16,6 +16,7 @@ const pt = {
   themeToDark: 'Usar tema escuro',
   themeToLight: 'Usar tema claro',
   sections: {
+    produto: { title: 'Produto', aside: 'O que estou construindo para lançar.' },
     experiencia: { title: 'Experiência', aside: 'Onde o trabalho foi entregue e o que mudou depois.' },
     cases: { title: 'Cases', aside: 'Cinco projetos com arquitetura, decisões e código abertos.' },
     toolbox: { title: 'Toolbox', aside: 'Ferramentas que eu criei para facilitar o meu dia a dia. Cada uma faz um trabalho só.' },
@@ -43,6 +44,16 @@ const pt = {
   caseNext: 'próximo case',
   caseNextLabel: 'Próximo case',
   codeTabs: 'Arquivos do case',
+  product: {
+    howBuilt: 'Como construí',
+    seePage: 'Ver o produto',
+    back: 'Voltar ao início',
+    steps: 'Como funciona',
+    app: 'O app',
+    facts: 'Com o que você pode contar',
+    builtLead: 'Daqui para baixo é a parte técnica: a história, a arquitetura e o código.',
+    toCases: 'Ver os cases'
+  },
   toolbox: {
     open: 'Ver ferramenta',
     soon: 'Mais em breve',
@@ -70,7 +81,7 @@ const en: Ui = {
   htmlLang: 'en',
   title: 'Luiz Filipe Miranda, full stack developer',
   skip: 'Skip to content',
-  nav: { experiencia: 'Experience', cases: 'Work', toolbox: 'Toolbox', stack: 'Stack', contato: 'Contact' },
+  nav: { produto: 'Product', experiencia: 'Experience', cases: 'Work', toolbox: 'Toolbox', stack: 'Stack', contato: 'Contact' },
   navLabel: 'Main navigation',
   switchTo: 'Português',
   switchLabel: 'Ver o site em português',
@@ -81,6 +92,7 @@ const en: Ui = {
   themeToDark: 'Switch to dark theme',
   themeToLight: 'Switch to light theme',
   sections: {
+    produto: { title: 'Product', aside: 'What I am building to launch.' },
     experiencia: { title: 'Experience', aside: 'Where the work shipped and what changed afterwards.' },
     cases: { title: 'Work', aside: 'Five projects with architecture, decisions and code in the open.' },
     toolbox: { title: 'Toolbox', aside: 'Tools I built to make my day-to-day easier. Each one does a single job.' },
@@ -108,6 +120,16 @@ const en: Ui = {
   caseNext: 'next case',
   caseNextLabel: 'Next case',
   codeTabs: 'Case files',
+  product: {
+    howBuilt: 'How I built it',
+    seePage: 'See the product',
+    back: 'Back to the start',
+    steps: 'How it works',
+    app: 'The app',
+    facts: 'What you can count on',
+    builtLead: 'From here down it gets technical: the story, the architecture and the code.',
+    toCases: 'See the work'
+  },
   toolbox: {
     open: 'See the tool',
     soon: 'More coming soon',

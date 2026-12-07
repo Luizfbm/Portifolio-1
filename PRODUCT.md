@@ -28,8 +28,9 @@ O visitante chega de GitHub, LinkedIn ou email, em desktop ou telefone, com pouc
 
 ## Capabilities and Constraints
 
-- Superfície única: home com retrato, experiência, cases, contato. Cases existentes têm páginas próprias e continuam existindo como conteúdo.
-- Cinco cases obrigatórios, nesta ordem: NASA Space Apps 2026 (Lunar Landing Site Navigator), Chrono Crash, IAeJovem, Case Flow, Dev-roast.
+- Superfície única: home com retrato, produto, experiência, cases, contato. Cases existentes têm páginas próprias e continuam existindo como conteúdo.
+- Produto: o Fixa tem bloco próprio logo abaixo do posicionamento (item "Produto" no menu) e página em `/fixa`, com a parte para quem vai usar em cima e o case técnico em "Como construí". Fala com os dois públicos: o recrutador e quem vai usar. Sem preço, sem "grátis". Enquanto o cadastro não abre, o botão é "Quero testar" (e-mail); depois vira "Criar conta" (`ACESSO` em `src/data/product.ts`). O endereço do app é `fixa.luizfbm.win`. O nome "Fixa" é provisório (colisão com o "Fixa Estudos"); se mudar, a URL antiga redireciona.
+- Cinco cases obrigatórios, nesta ordem: NASA Space Apps 2026 (Lunar Landing Site Navigator), Chrono Crash, IAeJovem, Case Flow, Dev-roast. O Fixa não é case: é o produto.
 - Contato visível: `contatoluizfbm@gmail.com`, GitHub `Luizfbm`, LinkedIn `luizfilipedev`.
 - Copy pode ser reescrita; fatos não.
 - Sem backend neste fase.
@@ -53,6 +54,7 @@ O visitante chega de GitHub, LinkedIn ou email, em desktop ou telefone, com pouc
 - Super Estágios (estágio): PHP/JS; fluxos com 3,5 milhões de estudantes.
 - Cases em `projects/`: Chrono Crash, IAeJovem, Case Flow, Dev-roast, com diagramas em `assets/`.
 - Case NASA Space Apps 2026: projeto do time no hackathon (14 e 15 de novembro de 2026), repositório `Luizfbm/terminators-lunar`, app em `lunar.luizfbm.win`. O repositório está em avaliação: só leitura, nada de commit ou push nele.
+- Fixa: PWA de revisão de estudos (repositório privado `Luizfbm/second-brain-luizfbm`), em produção em `fixa.luizfbm.win`, por enquanto com login só do dono (contas abertas na issue #99 do repo do Fixa). Os números do case (48 PRs entre 5 e 7 de dezembro de 2026, 819 testes no Vitest, 21 tools no MCP) foram conferidos no commit `a9eba19` da `main`. Os prints saem do `pnpm dev` com banco descartável; como a LLM do dev é falsa, o texto dos itens da Fila foi escrito à mão, e o case diz isso.
 - Formação no site atual: UVV (TADS, jul 2024–dez 2026) e Senac (Técnico de Informática para Internet). Não foi confirmada como obrigatória neste grill.
 - Métricas do site antigo (50+ laboratórios, 5.000 usuários, etc.) são do período S_line; não fabricar número novo da PVT.
 

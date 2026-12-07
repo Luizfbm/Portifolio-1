@@ -401,3 +401,50 @@
     font-size: var(--step-small);
   }
 }
+
+/* ------------------------------------------------------------- página do produto */
+
+.product-page__name {
+  font-family: var(--font-display);
+  font-size: var(--step-lead);
+  font-weight: 640;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.product-page__status {
+  margin-top: clamp(1.35rem, 3vh, 2rem);
+}
+
+.product-steps {
+  list-style: none;
+  padding: 0;
+}
+
+.product-steps .reading {
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+/* Quatro compromissos: dois por linha no desktop, para nenhum ficar sozinho. */
+@media (min-width: 781px) {
+  .product-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A virada da página: daqui para baixo é o case técnico. */
+.product-built {
+  padding-top: clamp(4rem, 10vh, 7rem);
+}
+
+.product-built__head {
+  padding-bottom: clamp(2rem, 5vh, 3rem);
+}
+
+.product-built__title {
+  font-size: var(--step-title);
+  font-stretch: 112%;
+  margin-bottom: 0.9rem;
+}
