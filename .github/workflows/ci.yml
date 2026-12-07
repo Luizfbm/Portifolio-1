@@ -1,0 +1,40 @@
+# Build em todo PR e em todo push na main; na main, com o build verde, publica no Worker `portifolio`.
+# Precisa do secret CLOUDFLARE_API_TOKEN (modelo "Edit Cloudflare Workers", só esta conta e a zona
+# luizfbm.win) e da variável CLOUDFLARE_ACCOUNT_ID.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um deploy por vez na main, sem cancelar o que já está subindo; nos PRs, o push novo cancela o antigo.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build e deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # tsc -b e vite build; o build também gera um HTML por rota, o sitemap e o robots.txt.
+      - run: npm run build
+      - name: Publica no Cloudflare
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
