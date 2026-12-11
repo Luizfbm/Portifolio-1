@@ -1360,11 +1360,13 @@
   stroke-linejoin: round;
 }
 
-.outcome__icon.is-ticket {
+.outcome__icon.is-ticket,
+.outcome__icon.is-shield-alert {
   color: var(--ink-2);
 }
 
-.outcome__icon.is-ticket-x {
+.outcome__icon.is-ticket-x,
+.outcome__icon.is-shield-x {
   color: var(--ink-3);
 }
 
