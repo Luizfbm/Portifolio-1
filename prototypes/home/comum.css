@@ -1,0 +1,20 @@
+/* Peças comuns às três versões; a composição de cada uma mora no seu arquivo. */
+.proto h2 { font-weight: 660; }
+.proto dl, .proto dd, .proto ol { margin: 0; padding: 0; list-style: none; }
+.proto section { position: relative; }
+/* O ombro termina reto na borda da foto; aqui ele some no fundo. */
+.proto canvas[role='img'] { mask-image: linear-gradient(90deg, transparent, #000 13%); }
+.p-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.proto .button { transition: transform 160ms var(--ease-out), background-color 200ms ease, color 200ms ease, border-color 200ms ease; }
+.proto .button:active { transform: scale(0.97); }
+.p-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; font-size: var(--step-sub); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.p-pontos { display: grid; gap: 0.6rem; }
+.p-pontos li { padding-left: 1.1rem; position: relative; text-wrap: pretty; }
+.p-pontos li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 0.5rem; height: 1px; background: currentColor; }
+.p-forte { font-weight: 600; color: var(--ink); }
+.p-techs { font-size: var(--step-sub); color: var(--ink-3); }
+.p-cargo__corpo { display: grid; gap: 1.1rem; align-content: start; }
+.p-curso__corpo dl { display: grid; gap: 0.35rem; }
+.p-curso__corpo dd { margin-bottom: 1.1rem; }
+.p-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; font-size: var(--step-note); color: var(--ink-3); }
+.proto a:focus-visible, .proto button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
