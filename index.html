@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050505" />
+    <meta name="theme-color" content="#0d0e10" />
     <!-- seo: o build reescreve este bloco para cada rota (ver vite.config.ts) -->
     <title>Luiz Filipe Miranda, desenvolvedor full stack</title>
     <meta
@@ -30,29 +30,12 @@
     <!-- /seo -->
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script>
-      // Evita o flash de tema errado: o modo é resolvido antes da primeira pintura.
-      (() => {
-        // A home é sempre escura; sem isto ela pisca em branco antes do estilo chegar.
-        if (/^\/(en\/?)?$/.test(location.pathname)) {
-          document.documentElement.dataset.theme = 'dark';
-          document.documentElement.style.background = '#0d0e10';
-          return;
-        }
-        try {
-          const stored = localStorage.getItem('luz:theme');
-          const theme =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark';
-          document.documentElement.dataset.theme = theme;
-        } catch {
-          document.documentElement.dataset.theme = 'dark';
-        }
-      })();
-    </script>
+    <style>
+      /* o fundo chega antes do CSS: sem isto a página pisca em branco */
+      html {
+        background: #0d0e10;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { ThemeProvider } from './lib/theme';
 import { useUi } from './data/ui';
 import { jumpTo, useSmoothScroll } from './lib/smoothScroll';
 import { resolveScrollAnchor, type ScrollAnchor } from './lib/scrollAnchor';
@@ -9,7 +8,7 @@ import ToolPage from './pages/ToolPage';
 import ProductPage from './pages/ProductPage';
 import './styles/tokens.css';
 import './styles/base.css';
-import './styles/studio.css';
+import './styles/pecas.css';
 import './styles/case.css';
 
 /**
@@ -83,10 +82,8 @@ function Shell() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <Shell />
-      </BrowserRouter>
-    </ThemeProvider>
+    <BrowserRouter>
+      <Shell />
+    </BrowserRouter>
   );
 }

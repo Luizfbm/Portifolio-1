@@ -29,8 +29,8 @@ export default function CaseStudyPage() {
 
   return (
     <>
-      <SiteHeader pinned />
-      <main className="case" id="conteudo">
+      <SiteHeader />
+      <main className="case" data-sala={study.slug} id="conteudo">
         <header className="case__head">
           <div className="shell">
             <Link className="case__back" to={localePath(locale, '/#cases')}>

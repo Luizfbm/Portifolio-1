@@ -34,6 +34,7 @@ O GitHub Actions (`.github/workflows/ci.yml`) roda o build em todo PR e em todo 
 - `src/data/cases.en.ts`: o texto dos cases em inglês
 - `src/data/product.ts`: o Fixa na home e em `/fixa`; o campo `ACESSO` troca "Quero testar" por "Criar conta" quando o cadastro abrir
 - `src/data/ui.ts`: textos de interface nos dois idiomas
+- `src/styles/`: as páginas de dentro; `tokens.css` tem as cores (as mesmas da home) e `case.css` a luz de cada projeto
 - `public/assets/cases/`: prints dos projetos rodando local com dados de exemplo
 - `public/og/`: imagens de preview (1200×630) do site e de cada case
 - `public/cv/`: currículos em PDF, vindos do repositório Resume

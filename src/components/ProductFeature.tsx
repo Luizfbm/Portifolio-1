@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useProduct, type Product } from '../data/product';
+import type { Product } from '../data/product';
 import { useUi } from '../data/ui';
 import { localePath, useLocale } from '../lib/locale';
 
@@ -43,30 +43,5 @@ export function ProductActions({ product, withPageLink = false }: { product: Pro
         </svg>
       </Link>
     </div>
-  );
-}
-
-/** O bloco da home: o produto que estou construindo, logo depois do posicionamento. */
-export function ProductFeature() {
-  const locale = useLocale();
-  const product = useProduct();
-  const page = localePath(locale, product.path);
-
-  return (
-    <article className="product plate" aria-labelledby="produto-nome">
-      <div className="product__text">
-        <ProductStatus product={product} />
-        <h3 id="produto-nome" className="product__name">
-          <Link to={page}>{product.name}</Link>
-        </h3>
-        <p className="product__promise">{product.promise}</p>
-        <p className="product__pitch">{product.pitch}</p>
-        {product.languageNote ? <p className="product__lang meta">{product.languageNote}</p> : null}
-        <ProductActions product={product} withPageLink />
-      </div>
-      <Link className="product__frame" to={page} tabIndex={-1} aria-hidden="true">
-        <img src={product.cover.src} alt="" loading="lazy" />
-      </Link>
-    </article>
   );
 }
