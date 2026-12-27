@@ -655,6 +655,14 @@ export class ProvablyFair {
     links: [{ label: 'Repositório', href: 'https://github.com/Luizfbm/IAeJovem-HackFaesa2025' }],
     story:
       'O estudante precisa de um espaço reservado para falar. A escola precisa perceber quando algo merece atenção. O projeto separa o chat privado, o score emocional e o painel pedagógico.',
+    video: {
+      src: '/assets/cases/iaejovem-demo.mp4',
+      poster: '/assets/cases/iaejovem-demo-poster.webp',
+      label:
+        'Vídeo do IAeJovem: o estudante abre a conversa, conta que está cansado com a semana de provas, a Ayla responde acolhendo e perguntando mais, e no fim aparece a loja de recompensas.',
+      caption:
+        'Do painel do estudante até a conversa com a Ayla e a loja de pontos. O app está rodando local, e as respostas da IA neste vídeo são textos de exemplo.'
+    },
     screens: [
       {
         src: '/assets/cases/iaejovem-conversa.webp',
@@ -785,6 +793,14 @@ const redemption = await prisma.$transaction(async (tx) => {
     links: [{ label: 'Repositório', href: 'https://github.com/Luizfbm/CaseFlow-EQPDEV' }],
     story:
       'O usuário explica o problema do jeito dele, e o time precisa de um ticket organizado para agir. A IA fica nessa passagem. Ela entende a mensagem, sugere estrutura e entrega ao Kanban um chamado mais pronto para triagem.',
+    video: {
+      src: '/assets/cases/case-flow-demo.mp4',
+      poster: '/assets/cases/case-flow-demo-poster.webp',
+      label:
+        'Vídeo do Case Flow: no chatbot, a pessoa escreve que a impressora do segundo andar não imprime, recebe um resumo com título, departamento TI e prioridade alta, confirma e o chamado é criado.',
+      caption:
+        'A mensagem vira um resumo de chamado, a pessoa confirma e o chatbot cria. O app está rodando local, e a análise da IA neste vídeo é de exemplo.'
+    },
     screens: [
       {
         src: '/assets/cases/case-flow-kanban.webp',
@@ -930,6 +946,14 @@ function detectTicketIntent(message: string): boolean {
     links: [{ label: 'Repositório', href: 'https://github.com/Luizfbm/Dev-roast' }],
     story:
       'O Dev-roast parte de colar um trecho de código. O tom é de roast, e o produto entrega análise, pontuação, veredito, sugestões e uma página final que funciona como conteúdo compartilhável.',
+    video: {
+      src: '/assets/cases/dev-roast-demo.mp4',
+      poster: '/assets/cases/dev-roast-demo-poster.webp',
+      label:
+        'Vídeo do Dev-roast: uma função com três ifs aninhados é colada no editor, o botão roast my code é clicado e aparece a nota 2.4 de 10, a frase do roast, a análise e a correção sugerida.',
+      caption:
+        'Colo o código, peço o roast e sai nota, análise e uma versão melhor. O app está rodando local, e a análise da IA neste vídeo é de exemplo.'
+    },
     screens: [
       {
         src: '/assets/cases/dev-roast-editor.webp',

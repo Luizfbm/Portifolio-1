@@ -28,7 +28,7 @@ export default function ProductPage() {
 
   return (
     <>
-      <SiteHeader pinned />
+      <SiteHeader />
       <main className="case product-page" id="conteudo">
         <header className="case__head">
           <div className="shell">

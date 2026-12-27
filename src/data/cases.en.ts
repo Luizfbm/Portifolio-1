@@ -200,6 +200,12 @@ export const casesEn: Record<string, CaseText> = {
     repoLabel: 'Repository',
     story:
       'Students need a private place to talk. The school needs to notice when something deserves attention. The project keeps the private chat, the emotional score and the teaching dashboard apart.',
+    video: {
+      label:
+        'Video of IAeJovem: the student opens the chat and says exam week is wearing them out, Ayla answers warmly and asks more, and the rewards shop shows up at the end.',
+      caption:
+        'From the student dashboard to the chat with Ayla and the points shop. The app is running locally, and the AI replies in this video are sample texts.'
+    },
     screens: [
       {
         alt: 'A conversation with Ayla: the student says they are tired from exam week and Ayla responds warmly and asks what weighs on them most.',
@@ -246,6 +252,12 @@ export const casesEn: Record<string, CaseText> = {
     repoLabel: 'Repository',
     story:
       'Users describe the problem their own way, and the team needs an organized ticket to act on. The AI sits in that handoff: it reads the message, suggests a structure and hands the Kanban a ticket that is closer to ready for triage.',
+    video: {
+      label:
+        'Video of Case Flow: in the chatbot, someone writes that the second floor printer is not printing, gets a summary with title, IT department and high priority, confirms, and the ticket is created.',
+      caption:
+        'The message becomes a ticket summary, the person confirms and the chatbot creates it. The app is running locally, and the AI analysis in this video is a sample.'
+    },
     screens: [
       {
         alt: 'Case Flow Kanban dashboard with new, in-progress, finished and reopened tickets, each with department and priority.',
@@ -292,6 +304,12 @@ export const casesEn: Record<string, CaseText> = {
     repoLabel: 'Repository',
     story:
       'Dev-roast starts with pasting a piece of code. The tone is a roast, and the product returns analysis, score, verdict, suggestions and a final page that works as shareable content.',
+    video: {
+      label:
+        'Video of Dev-roast: a function with three nested ifs goes into the editor, the roast my code button is clicked, and out come a 2.4 out of 10 score, the roast line, the analysis and a suggested fix.',
+      caption:
+        'I drop in the code, ask for the roast and get a score, an analysis and a better version. The app is running locally, and the AI analysis in this video is a sample.'
+    },
     screens: [
       {
         alt: 'Dev-roast home screen with the code editor, roast mode on and the roast my code button.',

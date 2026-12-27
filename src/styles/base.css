@@ -25,10 +25,7 @@ body {
   margin: 0;
   min-height: 100svh;
   overflow-x: clip;
-  background:
-    linear-gradient(180deg, var(--sweep-top) 0%, var(--sweep-bottom) 78%),
-    var(--sweep-bottom);
-  background-attachment: scroll;
+  background: var(--sweep-bottom);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--step-body);
@@ -36,27 +33,6 @@ body {
   font-synthesis-weight: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color var(--dur-base) var(--ease-light),
-    color var(--dur-base) var(--ease-light);
-}
-
-/* Grão de prata gelatinosa: o site inteiro é uma cópia fotográfica. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: -50%;
-  z-index: 90;
-  pointer-events: none;
-  opacity: 0.24;
-  background-image: var(--grain);
-  background-size: 180px 180px;
-  mix-blend-mode: overlay;
-}
-
-:root[data-theme='light'] body::after {
-  opacity: 0.3;
-  mix-blend-mode: multiply;
 }
 
 ::selection {
@@ -178,21 +154,7 @@ button {
   top: 1rem;
 }
 
-@media (min-width: 901px) {
-  body {
-    background-attachment: fixed;
-  }
-}
-
 @media (pointer: coarse) {
-  body::after {
-    opacity: 0.12;
-  }
-
-  :root[data-theme='light'] body::after {
-    opacity: 0.16;
-  }
-
   a,
   button {
     -webkit-tap-highlight-color: transparent;
@@ -207,5 +169,12 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* monitores grandes: tudo cresce junto, como na home */
+@media (min-width: 1800px) {
+  html {
+    font-size: calc(16px + (100vw - 1800px) * 0.006);
   }
 }

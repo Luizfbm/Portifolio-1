@@ -1,25 +1,30 @@
-.case {
-  padding-top: 4.5rem;
-}
-
 .case__head {
   position: relative;
-  padding-block: clamp(3rem, 9vh, 6.5rem) clamp(2.5rem, 6vh, 4.5rem);
+  padding-block: calc(4.5rem + clamp(2.5rem, 7vh, 5rem)) clamp(2.5rem, 6vh, 4.5rem);
   overflow: hidden;
 }
 
-/* A mesma key do estúdio, agora fixa: a página nasce iluminada de cima à esquerda. */
+/* A luz da sala de cada projeto, a mesma que acende na home; sem sala, marinho e dourado. */
+.case {
+  --sala-a: #17305c;
+  --sala-b: #a87c2c;
+}
+
+.case[data-sala='nasa-space-apps-2026'] { --sala-a: #4a3413; --sala-b: #a87c2c; }
+.case[data-sala='chrono-crash'] { --sala-a: #06382a; --sala-b: #0a6f4f; }
+.case[data-sala='iaejovem'] { --sala-a: #3d1230; --sala-b: #8a2b62; }
+.case[data-sala='case-flow'] { --sala-a: #0d234f; --sala-b: #1f4fae; }
+.case[data-sala='dev-roast'] { --sala-a: #40160c; --sala-b: #963a1d; }
+
 .case__head::before {
   content: '';
   position: absolute;
-  inset: -40% -10% auto -20%;
-  height: 130%;
+  inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    38% 52% at 26% 18%,
-    color-mix(in srgb, var(--ink) 12%, transparent),
-    transparent 72%
-  );
+  background:
+    radial-gradient(60% 90% at 96% 4%, color-mix(in srgb, var(--sala-b) 78%, transparent), transparent 72%),
+    radial-gradient(90% 120% at 22% -10%, var(--sala-a), transparent 74%);
+  mask-image: linear-gradient(#000 45%, transparent);
 }
 
 .case__head > .shell {
@@ -75,12 +80,13 @@
 
 .case__title {
   margin-top: 0.9rem;
-  font-size: clamp(2.1rem, 5vw, 4.2rem);
-  font-weight: 660;
-  font-stretch: 112%;
-  letter-spacing: -0.036em;
+  font-size: clamp(2rem, 4.5vw, 4.6rem);
+  font-weight: 640;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
   line-height: 0.98;
-  max-width: 20ch;
+  text-transform: uppercase;
+  max-width: 22ch;
 }
 
 .case__summary {
@@ -109,8 +115,9 @@
 }
 
 .case__block h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-  font-stretch: 110%;
+  font-size: clamp(1.5rem, 2.7vw, 2.6rem);
+  font-stretch: 125%;
+  text-transform: uppercase;
   margin-bottom: clamp(1.35rem, 3vh, 2rem);
 }
 
@@ -126,6 +133,7 @@
 
 .diagram img {
   width: 100%;
+  border-radius: 6px;
   height: auto;
   border: 1px solid var(--rule);
 }
@@ -166,7 +174,7 @@
   width: 100%;
   height: auto;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* O vídeo fica fora da grade dos prints, na largura toda, com o mesmo
@@ -181,7 +189,7 @@
   height: auto;
   aspect-ratio: 1280 / 800;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--plane);
 }
 
@@ -287,7 +295,7 @@
 
 .code__tabs button.is-active {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--accent);
 }
 
 .code__pane {
@@ -356,33 +364,27 @@
   font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3.6rem);
   font-weight: 640;
-  font-stretch: 92%;
-  letter-spacing: -0.034em;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--ink-3);
-  transition:
-    color var(--dur-base) var(--ease-light),
-    font-stretch var(--dur-slow) var(--ease-out);
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: color var(--dur-fast) var(--ease-light);
 }
 
 .case__next a:hover .case__next-name,
 .case__next a:focus-visible .case__next-name {
-  color: var(--ink);
-  font-stretch: 118%;
+  color: var(--accent);
 }
 
 @media (max-width: 780px) {
-  .case {
-    padding-top: 0;
-  }
-
   .case__links {
     flex-wrap: wrap;
   }
 
   .case__title {
     max-width: none;
-    font-size: clamp(1.85rem, 9vw, 2.8rem);
+    font-size: clamp(1.55rem, 7.4vw, 2.5rem);
   }
 
   .case__summary {
@@ -445,6 +447,7 @@
 
 .product-built__title {
   font-size: var(--step-title);
-  font-stretch: 112%;
+  font-stretch: 125%;
+  text-transform: uppercase;
   margin-bottom: 0.9rem;
 }

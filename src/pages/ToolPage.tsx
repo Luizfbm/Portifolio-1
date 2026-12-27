@@ -30,7 +30,7 @@ export default function ToolPage() {
 
   return (
     <>
-      <SiteHeader pinned />
+      <SiteHeader />
       <main className="case tool-page" id="conteudo">
         <header className="case__head">
           <div className="shell">

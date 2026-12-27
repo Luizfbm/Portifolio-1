@@ -1,0 +1,153 @@
+import './home.css';
+import * as THREE from 'three';
+import { criarNucleo, progresso, amortece, clamp, lerp, suave, toque, calmo, ESTREITO } from './nucleo.js';
+import { pessoa, site, casos, produto, ferramentas, esc, t, idioma, caminho } from './dados.js';
+import { lista, foto, imagem, abre, ligaCasos } from './painel.js';
+import { assinatura, ligaAssinatura } from './assinatura.js';
+import { criaBlocos } from './blocos.js';
+import { carregaLetra } from './letra.js';
+import { ambiente, TAMBOR_V, TAMBOR_F } from './metal.js';
+import { pontos } from './formas.js';
+import { criaFundo } from './fundo.js';
+import { CASA, LETRA, SALAS } from './cores.js';
+import { criaChuva } from './chuva.js';
+import { canais } from './contatos.js';
+import { preparaVideos } from './videos.js';
+
+const retrato = () => `<figure class="retrato"><div data-gl="imagem"><img src="/assets/home/luiz-astro.webp" alt="${esc(t.retrato)}"></div>${assinatura()}</figure>`;
+// a separação de cor fica só na borda do tambor e no rastro do mouse, quase imperceptível
+const FRAG_TAMBOR = TAMBOR_F.replace('* 0.026 * b', '* 0.003 * b').replace('0.016 * b', '0.002 * b').replace('uVel * 0.0003', 'uVel * 0.00006').replace('d * m * 0.035', 'd * m * 0.01').replace('smoothstep(0.34, 0.95, abs(vA))', 'smoothstep(0.26, 0.72, abs(vA))').replace('smoothstep(0.35, 1.15, abs(vA))', 'smoothstep(0.26, 0.8, abs(vA))');
+const VERT_TAMBOR = TAMBOR_V.replace('uR * 0.09', 'uR * 0.058').replace('uR * 0.12', 'uR * 0.075');
+const PASSO = 0.62; // ângulo entre um projeto e o próximo
+
+const frases = site.positioning.match(/[^.]+\./g).map((s) => s.trim());
+const html = () => `
+<a class="pular" href="#conteudo">${esc(t.ui.skip)}</a>
+<nav class="nav g" aria-label="${esc(t.ui.navLabel)}"><a href="#topo">Luiz Filipe Miranda</a><span></span><button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" data-fecha="${t.ui.close}">Menu</button><div class="itens" id="menu"><a href="#experiencia">${t.ui.nav.experiencia}</a><a href="#cases">${t.ui.nav.cases}</a><a href="#stack">${t.ui.nav.stack}</a><a href="#contato">${t.ui.nav.contato}</a><a class="troca" href="${idioma === 'pt' ? '/en' : '/'}" hreflang="${idioma === 'pt' ? 'en' : 'pt-BR'}" lang="${idioma === 'pt' ? 'en' : 'pt-BR'}" aria-label="${esc(t.ui.switchLabel)}">${idioma === 'pt' ? 'EN' : 'PT'}</a></div></nav><div class="trilha" aria-hidden="true"><i></i></div>
+<main class="pagina" id="conteudo">
+<section class="abertura" id="topo"><div class="g abre-topo"><p>${esc(t.cargo(pessoa.city))}</p>${site.heroProof.metrics.map((m) => `<p><strong>${esc(m.value)}</strong>${esc(m.label)}</p>`).join('')}</div>
+ <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><a class="cv" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
+<section class="quem g" id="quem">${retrato()}<div class="fala"><p class="pauta" data-rolo>${esc(frases[0])}</p><p class="pauta apagado" data-rolo>${esc(frases[1])} ${t.trajetoria}</p></div></section>
+<section class="exp" id="experiencia"><h2 data-gl="texto">${t.ui.sections.experiencia.title}</h2>${site.roles.map((r, i) => `<article class="cargo g" data-forma="${['servidor', 'celular', 'banco'][i]}"><div class="lado"><h3 class="cia">${esc(r.company.replace(' (Sistemas Online)', ''))}</h3><p class="fn">${esc(r.title)}</p><p>${esc(r.period)}</p></div><div class="feitos"><p class="pauta media apagado" data-rolo>${esc(r.summary)}</p><ul>${r.bullets.map((b) => `<li class="pauta media" data-rolo>${esc(b)}</li>`).join('')}</ul>${lista(r.stack, 'pecas')}</div></article>`).join('')}</section>
+<section class="prod" id="produto"><h2 data-gl="texto">${t.fixa}</h2><div class="g">${foto(produto.cover.src, produto.cover.alt, 'class="larga"')}</div>
+ <div class="g"><div class="botoes" style="align-content:start"><button class="bt cheio aperta" ${abre('fixa')}>${t.ui.product.howBuilt}</button><a class="bt aperta" href="${caminho(produto.path)}">${t.ui.product.seePage}</a><a class="bt aperta" href="${produto.cta.href}">${esc(produto.cta.label)}</a></div><p class="pauta media duas" data-rolo>${esc(produto.promise)} ${esc(produto.pitch)}</p></div>
+ <div class="g itens3">${[...produto.steps, ...produto.facts].map((s) => `<div data-rolo><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></div>`).join('')}</div></section>
+<section class="tambor" id="cases"><div class="tambor-fixo">${casos.map((c) => `<div class="so-celular">${c.video ? `<video class="rolo-video" poster="${c.video.poster}" data-src="${c.video.src}" muted loop playsinline preload="none" aria-label="${esc(c.video.label)}"></video>` : foto(imagem(c), c.screens[0].alt)}</div><article class="ficha g"><h3>${esc(c.name)}</h3><div class="diz"><p>${esc(c.headline)}</p><p class="cor2">${c.stack.slice(0, 5).map(esc).join(', ')}</p></div><button class="bt cheio aperta" ${abre(c.slug)}>${t.porDentro}</button></article>`).join('')}</div></section>
+<section class="tunel" id="stack"><div class="tunel-fixo"><h2>${t.stack}</h2></div></section>
+<div class="g grupos">${site.stackGroups.map((g) => `<div data-rolo><h3>${esc(g.label)}</h3><p>${g.items.map(esc).join(', ')}</p></div>`).join('')}</div>
+<section class="ofic" id="toolbox"><h2 data-gl="texto">${t.ferramentas}</h2><div class="g itens2">${ferramentas.map((f) => `<article data-rolo><h3>${esc(f.name)}</h3><p>${esc(f.pitch)}</p><a href="${caminho(`/toolbox/${f.slug}`)}">${t.instalar}</a></article>`).join('')}</div></section>
+<section class="escolas" id="formacao" data-forma="capelo"><h2 data-gl="texto">${t.ui.sections.formacao.title}</h2>${site.education.map((e) => `<article class="escola g"><div data-rolo><h3>${esc(e.school)}</h3><p>${esc(e.course)}</p><p>${esc(e.period)}</p></div><div data-rolo><p>${esc(e.program)}</p>${e.project ? `<h4>${esc(e.project.name)}</h4><p>${esc(e.project.body)}</p>` : ''}</div><div data-rolo>${lista(e.topics)}</div></article>`).join('')}</section>
+<section class="contato" id="contato"><div class="g"><span></span><span></span><p>${esc(site.positioningNote)}</p></div><div class="g abre-pe"><h2 data-gl="texto">${t.conversar}</h2></div>${canais()}</section>
+</main>`;
+
+function placa(s) { const cv = document.createElement('canvas'), x = cv.getContext('2d'), f = '600 92px "Archivo Variable"'; x.font = f; cv.width = Math.ceil(x.measureText(s).width) + 20; cv.height = 124; x.font = f; x.fillStyle = '#d9d8d2'; x.textBaseline = 'middle'; x.fillText(s, 10, 66); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return { t, r: cv.width / cv.height }; }
+
+
+async function monta() {
+  const cor = LETRA, casa = CASA;
+  document.body.insertAdjacentHTML('afterbegin', html());
+  const n = criarNucleo({ fundo: '#0d0e10', tinta: '#ecebe6', raio: 0.58, aberra: 0.12, aberraTexto: 0, aberraRastro: 0.22, escuro: 0.35, cinza: 0.85, canto: 0, onda: 0.22, dobra: 0.24, dobraTexto: 0.08, alfa: true, grade: { linha: (V) => V.h / 3, topo: (V) => V.h / 3, forca: 0.05, cruz: 0.2, puxa: 9, dobra: 0.03 } });
+  const { est, V, cena, renderer } = n, $ = (s) => document.querySelector(s), tambor = $('.tambor'), fichas = [...document.querySelectorAll('.ficha')], tunel = $('.tunel'), contato = $('.contato'), marca = $('.trilha i'), tit = tunel.querySelector('h2'), exp = $('.exp'), cargos = [...document.querySelectorAll('.cargo')], escolas = $('.escolas'), lados = [...document.querySelectorAll('.cargo .lado')];
+  let H = 1, Y = {}; n.ganchos.mede.push(() => { const y = (e) => { const b = e.getBoundingClientRect(); return { y: b.top + scrollY, h: b.height }; }; H = document.documentElement.scrollHeight - V.h; Y = { contato: y(contato), exp: y(exp), cargos: cargos.map(y), escolas: y(escolas), prod: y($('.prod')) };
+    /* a letra mora no vão entre o texto de cima e o título, em qualquer tela */
+    const vao = (s) => { const a = $(`${s} > .g`).lastElementChild.getBoundingClientRect().bottom, c = $(`${s} .abre-pe`).getBoundingClientRect().top, o = $(s).getBoundingClientRect().top; return { meio: (a + c) / 2 - o, alto: c - a }; }; Y.vaos = [vao('.abertura'), vao('.contato')]; });
+  await document.fonts.load('600 92px "Archivo Variable"');
+
+  if (renderer) {
+    cena.environment = ambiente(renderer); cena.environmentIntensity = 0.95; renderer.toneMapping = THREE.NeutralToneMapping;
+    /* hello world recebe quem chega; Luiz assina no fim */
+    /* a assinatura e os adesivos só aparecem no fim: baixam depois que a abertura está pronta, ou assim que a pessoa rolar */
+    const depois = new Promise((ok) => { setTimeout(ok, 3500); addEventListener('scroll', ok, { once: true, passive: true }); });
+    const saudacao = carregaLetra(cor, '/assets/home/hello.bin', 2600, true), rubrica = carregaLetra(cor, '/assets/home/luiz.bin', 5200, true, depois); cena.add(saudacao.grupo, rubrica.grupo);
+    cena.add(new THREE.HemisphereLight(cor.ceu, cor.chao, 0.85)); const sol = new THREE.DirectionalLight('#ffffff', 1.9); sol.position.set(-0.6, 0.9, 0.9); cena.add(sol);
+    const contra = new THREE.DirectionalLight(cor.realce, 1.1); contra.position.set(0.8, -0.2, -0.4); cena.add(contra); const luz = new THREE.PointLight(cor.realce, 0, 0, 0); cena.add(luz);
+    const fundo = criaFundo(cena, casa), videos = preparaVideos(casos);
+    const formas = Object.fromEntries(['chaves', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)])); formas.chaves = formas.chaves.filter((p) => !p[3]);
+    const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
+    B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); });
+    const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
+    const raiz = document.documentElement; let carregou = false, corre = 0, pulo = null, perto = false, modo = '', desde = -9;
+    const tun = new THREE.Group(); cena.add(tun); tun.visible = false;
+    const placas = site.stackGroups.flatMap((g) => g.items).map((s, i, a) => { const { t, r } = placa(s), m = new THREE.Mesh(new THREE.PlaneGeometry(r * 58, 58), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = 4; tun.add(m); return { m, a: i * 2.399, r: 300 + (i % 4) * 60, z: i * (4800 / a.length) }; });
+    const rot = new THREE.Euler(), v3 = new THREE.Vector3(), rnd = B.lista.map(() => ({ a: Math.random() * 6.283, r: 260 + Math.random() * 620, z: Math.random() * 4200, t: 8 + Math.random() * 20 }));
+
+    // vale o lugar de descanso do bloco: ele foge do mouse antes do clique chegar
+    const noBloco = (x, y) => B.lista.some((q) => q.ts > 1 && Math.abs(q.tx - x) < 26 && Math.abs(q.ty - y) < 26);
+    n.chuva = criaChuva(n, noBloco, depois);
+    addEventListener('click', (e) => { if (e.target.closest('a,button,img,dialog')) return; const x = e.clientX - V.w / 2, y = V.h / 2 - e.clientY; if (noBloco(x, y)) pulo = { x, y }; });
+    n.ganchos.quadro.push(({ y, t, dt, vel, ponteiro: p }) => {
+      const mob = ESTREITO.matches, ativo = p.dentro && !toque && !calmo;
+      luz.position.set(p.sx, p.sy, 260); luz.intensity = amortece(luz.intensity, ativo ? 1.1 : 0, 5, dt);
+      let naSala = 0, tom = casa;
+      /* nome */
+      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + lado * g * V.h * 0.95;
+      const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
+      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
+
+      /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
+      const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
+      /* tambor */
+      const pt = progresso(tambor, est), topo = tambor._cx.y - y, resto = topo + tambor._cx.h, dentro = !mob && topo < V.h && resto > 0, R = V.h * 1.25, tm = Math.min(est.col * 2 - 28, V.h * 0.94);
+      const patamar = (q) => { const i = Math.floor(q), f = q - i; return i + suave(clamp((f - 0.22) / 0.56)); }, giro = topo > 0 ? -(topo / V.h) * 1.7 : resto < V.h ? casos.length - 1 + (V.h - resto) / V.h * 1.7 : patamar(pt * (casos.length - 1));
+      if (!mob) {
+        if (topo < V.h * 2.5 && !carregou) { carregou = true; paineis.forEach((q) => carrega.load(imagem(casos[q.i]), (tx) => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; q.U.uMapa.value = tx; })); }
+        paineis.forEach((q) => { const a = (giro - q.i) * PASSO; q.m.visible = dentro && Math.abs(a) < 0.95 && !!q.U.uMapa.value; videos.quadro(q, Math.abs(a) < 0.34 && q.m.visible); if (!q.m.visible) return; q.U.uGiro.value = a + 0.064; q.U.uR.value = R; q.U.uTam.value.set(tm, tm * 0.625); q.U.uVel.value = vel; q.U.uForca.value = amortece(q.U.uForca.value, Math.abs(a) < 0.4 && ativo ? 1 : 0, 6, dt); q.U.uMouse.value.set(p.sx / tm + 0.5, (p.sy - R * 0.122) / (tm * 0.625) + 0.5); });
+        naSala = dentro ? suave(clamp(Math.min(1 - topo / (V.h * 0.55), (resto - V.h * 0.45) / (V.h * 0.5)))) : 0; tom = SALAS[casos[Math.round(clamp(giro, 0, casos.length - 1))].slug];
+        fichas.forEach((f, i) => { const d = Math.abs(giro - i), o = dentro ? clamp((0.36 - d) / 0.14) : 0; if (f._o === o) return; f._o = o; f.style.opacity = o; f.style.visibility = o > 0.02 ? 'visible' : 'hidden'; f.style.transform = `translate3d(0,${((i - giro) * 90).toFixed(1)}px,0)`; });
+      }
+      const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); if (raiz._ct !== claro) { raiz._ct = claro; raiz.style.setProperty('--veu', (1 - claro).toFixed(3)); }
+      if (ola && y > V.h * 2) rubrica.apaga();
+      /* túnel */
+      progresso(tunel, est); const tt = (y - tunel._cx.y + V.h) / (tunel._cx.h + V.h), noTunel = tt > 0.02 && tt < 0.98; tun.visible = noTunel;
+      if (noTunel) { const f = suave(clamp(Math.min((tt - 0.1) / 0.2, (0.96 - tt) / 0.18))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260); }); }
+      const ot = suave(clamp(Math.min((tt - 0.24) / 0.14, (0.92 - tt) / 0.12))); if (tit._o !== ot) { tit._o = ot; tit.style.opacity = ot; tit.style.transform = `scale(${lerp(0.9, 1, ot)})`; }
+
+      /* blocos: chaves em volta do nome, uma forma por emprego, engrenagens do tambor, poeira do túnel */
+      let m = 'solto', k = -1; const meio = y + V.h * 0.5;
+      if (nome.visible && b < 0.6) m = 'chaves'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < 0.9) m = 'tunel'; else { k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
+      if (m !== modo) { modo = m; desde = t; }
+      const F = formas[m], cel = mob ? V.h * 0.011 : Math.min(est.col * 0.62 / 15, V.h * 0.021);
+      let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
+      if (m === 'chaves') { esc = V.h * (mob ? 0.0085 : 0.0175); ox = 0; oy = ny; rot.set(calmo ? 0 : -p.sy / V.h * 0.22, calmo ? 0 : p.sx / V.w * 0.3, 0); }
+      else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? V.w * 0.33 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h * 0.36 : V.h / 2 - (rl.bottom - V.h * 0.19); }
+      else if (m === 'capelo') { ox = mob ? V.w * 0.3 : V.w / 2 - est.m - est.col * 0.45; oy = mob ? V.h * 0.36 : V.h / 2 - (Y.escolas.y - y + V.h * 0.13); esc = cel * 0.9; }
+      const meiaChave = V.w / 2 / esc * (mob ? 0.82 : 0.76);
+      B.lista.forEach((q, i) => {
+        if (!calmo && t - desde < q.atraso * 0.3) return;
+        if (F) { const f = F[i]; if (!f) { q.ts = 0; return; } v3.set(f[0], f[1], f[2]); if (m === 'chaves') v3.x += Math.sign(f[0]) * (meiaChave - 5); const lx = m === 'chaves' ? Math.sign(f[0]) * (meiaChave - 5) : 0; if (lx) { v3.x -= lx; v3.applyEuler(rot); v3.x += lx; } else v3.applyEuler(rot); q.tx = ox + v3.x * esc; q.ty = oy + v3.y * esc; q.tz = 60 + v3.z * esc; q.ts = mob && m !== 'chaves' ? 0 : esc; q.tc = f[3]; }
+        else if (m === 'tambor') { const L = i % 2 ? 1 : -1, j = i >> 1, fila = j % 2, a = ((j >> 1) / 34) * 1.7 - 0.85, an = ((a + giro * PASSO + 8.5) % 1.7) - 0.85; if (j >= 68) { q.ts = 0; return; } q.tx = L * (tm / 2 + 34 + fila * 19); q.ty = Math.sin(an) * R + R * 0.058; q.tz = R * (1 - Math.cos(an)) - R * 0.075; q.ts = 17; q.tc = (j >> 1) % 7 === 0 ? 1 : 0; if (Math.abs(q.ty - q.y) > R * 0.9) { q.y = q.ty; q.z = q.tz; q.vy = q.vz = 0; } }
+        else if (m === 'tunel') { const d = rnd[i], z = ((d.z + corre) % 4200) - 3300; q.tx = Math.cos(d.a) * d.r * 1.3; q.ty = Math.sin(d.a) * d.r; q.tz = z; q.ts = d.t * clamp((z + 3300) / 900); q.tc = i % 9 === 0 ? 1 : 0; if (Math.abs(z - q.z) > 1500) { q.x = q.tx; q.y = q.ty; q.z = z; q.vx = q.vy = q.vz = 0; q.s = 0; } }
+        else q.ts = 0;
+      });
+      if (pulo) { for (const q of B.lista) { if (q.ts < 1) continue; const dx = q.x - pulo.x, dy = q.y - pulo.y, d = Math.hypot(dx, dy) + 1, f = 1500 * Math.exp(-d / 420); q.vx += dx / d * f + (q.atraso - 0.5) * 500; q.vy += dy / d * f * 0.6 + 620 + q.atraso * 520; q.vz += 260 + q.atraso * 640; } pulo = null; }
+      perto = ativo && !!F && noBloco(p.x, p.y);
+      if (raiz._mao !== perto) { raiz._mao = perto; document.body.style.cursor = perto ? 'pointer' : ''; }
+      v3.set(p.sx, p.sy, 0); B.anda(dt, { mouse: ativo ? v3 : null, raio: 130, forca: 9000, rigidez: m === 'tambor' || m === 'tunel' ? 160 : 58, atrito: m === 'tambor' || m === 'tunel' ? 16 : 9, girar: 0.02, base: F ? rot : null });
+    });
+  }
+  n.ganchos.quadro.push(({ y }) => (marca.style.transform = `translate3d(0,${(clamp(y / H) * 130).toFixed(1)}px,0)`));
+  await n.liga(); ligaAssinatura(); return n;
+}
+
+/** Menu de tela cheia no celular. Escape, um link ou o próprio botão fecham. */
+function ligaMenu({ lenis }) {
+  const b = document.querySelector('.abre-menu'), raiz = document.documentElement, pagina = document.querySelector('.pagina');
+  const muda = (abre) => { raiz.classList.toggle('menu-aberto', abre); b.setAttribute('aria-expanded', abre); b.textContent = abre ? b.dataset.fecha : 'Menu'; pagina.inert = abre; if (abre) lenis.stop(); else lenis.start(); };
+  b.addEventListener('click', () => muda(!raiz.classList.contains('menu-aberto')));
+  /* na captura, para a página já estar solta quando a âncora rolar */
+  document.querySelector('.itens').addEventListener('click', (e) => { if (e.target.closest('a') && raiz.classList.contains('menu-aberto')) muda(false); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && raiz.classList.contains('menu-aberto')) { muda(false); b.focus(); } });
+  ESTREITO.addEventListener('change', (e) => { if (!e.matches && raiz.classList.contains('menu-aberto')) muda(false); });
+}
+
+/** Entrada da home. Fora dela (cases, Fixa, Toolbox) quem manda é o app em React; ir e voltar é navegação normal. */
+export async function abreHome() {
+  const aqui = location.pathname;
+  history.scrollRestoration = 'manual'; document.title = t.ui.title; document.documentElement.lang = t.ui.htmlLang;
+  const n = await monta(); ligaCasos(n); ligaMenu(n);
+  const alvo = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (alvo) n.lenis.scrollTo(alvo, { immediate: true, force: true });
+  /* o voltar do navegador pode trocar só o endereço, sem carregar a outra página */
+  addEventListener('popstate', () => { if (location.pathname !== aqui) location.reload(); });
+  if (import.meta.env.DEV) window.__home = n;
+}

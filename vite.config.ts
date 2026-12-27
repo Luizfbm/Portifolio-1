@@ -31,9 +31,12 @@ const home: Record<Locale, Omit<Page, 'file' | 'locale' | 'path' | 'alternate'>>
     title: 'Luiz Filipe Miranda, full stack developer',
     description:
       'Portfolio of Luiz Filipe Miranda, a full stack developer in Vitória, Brazil. ERP, healthcare, education and support work, with open case studies on architecture and code.',
-    image: '/og/site.jpg'
+    image: '/og/site-en.jpg'
   }
 };
+
+/** public/og tem um arquivo por página e por idioma. */
+const og = (name: string, locale: Locale) => `/og/${name}${locale === 'en' ? '-en' : ''}.jpg`;
 
 function pages(): Page[] {
   const list: Page[] = [
@@ -50,7 +53,7 @@ function pages(): Page[] {
       alternate: locale === 'en' ? product.path : `/en${product.path}`,
       title: `${product.name} · ${product.promise.replace(/\.$/, '')} · Luiz Filipe Miranda`,
       description: product.seoDescription,
-      image: `/og/${product.slug}.jpg`
+      image: og(product.slug, locale)
     });
     for (const study of getCases(locale)) {
       const path = `${prefix}/cases/${study.slug}`;
@@ -61,7 +64,7 @@ function pages(): Page[] {
         alternate: locale === 'en' ? `/cases/${study.slug}` : `/en/cases/${study.slug}`,
         title: `${study.name} · Luiz Filipe Miranda`,
         description: `${study.headline} ${study.summary}`,
-        image: `/og/${study.slug}.jpg`
+        image: og(study.slug, locale)
       });
     }
     for (const tool of getTools(locale)) {
@@ -73,7 +76,7 @@ function pages(): Page[] {
         alternate: locale === 'en' ? `/toolbox/${tool.slug}` : `/en/toolbox/${tool.slug}`,
         title: `${tool.name} · Toolbox · Luiz Filipe Miranda`,
         description: `${tool.pitch} ${tool.output}`,
-        image: '/og/site.jpg'
+        image: og('site', locale)
       });
     }
   }
