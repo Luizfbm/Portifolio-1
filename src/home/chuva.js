@@ -21,7 +21,7 @@ export function criaChuva({ cena, ganchos, V }, ocupado = () => false) {
     m.renderOrder = -15; m.frustumCulled = false; cena.add(m); const q = { m, U, avulso, x: 0, y: 0, vx: 0, k: 0, e: 1 }; g.lista.push(q); return q;
   };
   const nasce = (g, q, y) => { q.i = g.desenho(); q.U.uMapa.value = tex[q.i]; q.x = (g.faixa() + sorte(0.15, 0.85)) / g.total * V.w; q.y = y; q.v = sorte(0.6, 1.4); q.r = sorte(-0.7, 0.7); q.vr = sorte(-0.4, 0.4); q.fase = sorte(0, 6.283); q.vento = sorte(0.3, 1); q.vx = 0; q.k = 0; q.e = 1; };
-  const comeca = (g) => { g.total = V.w < 820 ? g.cel : g.n; g.faixa = monte(g.total); if (calmo) g.total = Math.min(4, g.total);
+  const comeca = (g) => { g.total = V.w <= 820 ? g.cel : g.n; g.faixa = monte(g.total); if (calmo) g.total = Math.min(4, g.total);
     for (let i = 0; i < g.total; i++) { const q = novo(g); nasce(g, q, calmo ? 0 : V.h * (0.35 - (i + Math.random()) / g.total * 1.35)); if (calmo) { const [x, y] = PARADOS[g.id][i]; q.x = x * V.w; q.y = y * V.h; q.r *= 0.35; } } g.comecou = true; };
   ganchos.mede.push(() => grupos.forEach((g) => { const b = g.el.getBoundingClientRect(); g.topo = b.top + scrollY; g.h = b.height; }));
   addEventListener('click', (e) => { if (calmo || e.target.closest('a,button,dialog') || ocupado(e.clientX - V.w / 2, V.h / 2 - e.clientY)) return;

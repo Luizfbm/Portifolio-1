@@ -23,7 +23,7 @@ const PASSO = 0.62; // ângulo entre um projeto e o próximo
 const frases = site.positioning.match(/[^.]+\./g).map((s) => s.trim());
 const html = () => `
 <a class="pular" href="#conteudo">${esc(t.ui.skip)}</a>
-<nav class="nav g" aria-label="${esc(t.ui.navLabel)}"><a href="#topo">Luiz Filipe Miranda</a><span></span><div class="itens"><a href="#experiencia">${t.ui.nav.experiencia}</a><a href="#cases">${t.ui.nav.cases}</a><a href="#stack">${t.ui.nav.stack}</a><a href="#contato">${t.ui.nav.contato}</a><a class="troca" href="${idioma === 'pt' ? '/en' : '/'}" hreflang="${idioma === 'pt' ? 'en' : 'pt-BR'}" lang="${idioma === 'pt' ? 'en' : 'pt-BR'}" aria-label="${esc(t.ui.switchLabel)}">${idioma === 'pt' ? 'EN' : 'PT'}</a></div></nav><div class="trilha" aria-hidden="true"><i></i></div>
+<nav class="nav g" aria-label="${esc(t.ui.navLabel)}"><a href="#topo">Luiz Filipe Miranda</a><span></span><button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" data-fecha="${t.ui.close}">Menu</button><div class="itens" id="menu"><a href="#experiencia">${t.ui.nav.experiencia}</a><a href="#cases">${t.ui.nav.cases}</a><a href="#stack">${t.ui.nav.stack}</a><a href="#contato">${t.ui.nav.contato}</a><a class="troca" href="${idioma === 'pt' ? '/en' : '/'}" hreflang="${idioma === 'pt' ? 'en' : 'pt-BR'}" lang="${idioma === 'pt' ? 'en' : 'pt-BR'}" aria-label="${esc(t.ui.switchLabel)}">${idioma === 'pt' ? 'EN' : 'PT'}</a></div></nav><div class="trilha" aria-hidden="true"><i></i></div>
 <main class="pagina" id="conteudo">
 <section class="abertura" id="topo"><div class="g abre-topo"><p>${esc(t.cargo(pessoa.city))}</p>${site.heroProof.metrics.map((m) => `<p><strong>${esc(m.value)}</strong>${esc(m.label)}</p>`).join('')}</div>
  <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><a class="cv" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
@@ -48,7 +48,9 @@ async function monta() {
   document.body.insertAdjacentHTML('afterbegin', html());
   const n = criarNucleo({ fundo: '#0d0e10', tinta: '#ecebe6', raio: 0.58, aberra: 0.12, aberraTexto: 0, aberraRastro: 0.22, escuro: 0.35, cinza: 0.85, canto: 0, onda: 0.22, dobra: 0.24, dobraTexto: 0.08, alfa: true, grade: { linha: (V) => V.h / 3, topo: (V) => V.h / 3, forca: 0.05, cruz: 0.2, puxa: 9, dobra: 0.03 } });
   const { est, V, cena, renderer } = n, $ = (s) => document.querySelector(s), tambor = $('.tambor'), fichas = [...document.querySelectorAll('.ficha')], tunel = $('.tunel'), contato = $('.contato'), marca = $('.trilha i'), tit = tunel.querySelector('h2'), exp = $('.exp'), cargos = [...document.querySelectorAll('.cargo')], escolas = $('.escolas'), lados = [...document.querySelectorAll('.cargo .lado')];
-  let H = 1, Y = {}; n.ganchos.mede.push(() => { const y = (e) => { const b = e.getBoundingClientRect(); return { y: b.top + scrollY, h: b.height }; }; H = document.documentElement.scrollHeight - V.h; Y = { contato: y(contato), exp: y(exp), cargos: cargos.map(y), escolas: y(escolas), prod: y($('.prod')) }; });
+  let H = 1, Y = {}; n.ganchos.mede.push(() => { const y = (e) => { const b = e.getBoundingClientRect(); return { y: b.top + scrollY, h: b.height }; }; H = document.documentElement.scrollHeight - V.h; Y = { contato: y(contato), exp: y(exp), cargos: cargos.map(y), escolas: y(escolas), prod: y($('.prod')) };
+    /* no celular a letra mora no vão entre o texto de cima e o título */
+    const vao = (s) => { const a = $(`${s} > .g`).lastElementChild.getBoundingClientRect().bottom, c = $(`${s} .abre-pe`).getBoundingClientRect().top, o = $(s).getBoundingClientRect().top; return { meio: (a + c) / 2 - o, alto: c - a }; }; Y.vaos = [vao('.abertura'), vao('.contato')]; });
   await document.fonts.load('600 92px "Archivo Variable"');
 
   if (renderer) {
@@ -72,13 +74,13 @@ async function monta() {
     n.chuva = criaChuva(n, noBloco);
     addEventListener('click', (e) => { if (e.target.closest('a,button,img,dialog')) return; const x = e.clientX - V.w / 2, y = V.h / 2 - e.clientY; if (noBloco(x, y)) pulo = { x, y }; });
     n.ganchos.quadro.push(({ y, t, dt, vel, ponteiro: p }) => {
-      const mob = V.w < 820, ativo = p.dentro && !toque && !calmo;
+      const mob = V.w <= 820, ativo = p.dentro && !toque && !calmo;
       luz.position.set(p.sx, p.sy, 260); luz.intensity = amortece(luz.intensity, ativo ? 1.1 : 0, 5, dt);
       let naSala = 0, tom = casa;
       /* nome */
-      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, ny = V.h * (mob ? 0.05 : 0.085) + lado * g * V.h * 0.95;
+      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = (mob ? V.h / 2 - vaga.meio : V.h * 0.085) + lado * g * V.h * 0.95;
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
-      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04); letra.anda(est, { x: 0, y: ny - (ola && !mob ? V.h * 0.02 : 0), escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
+      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36, mob ? vaga.alto * 2.3 : 1e4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, mob ? vaga.alto * 1.45 : 1e4); letra.anda(est, { x: 0, y: ny - (ola && !mob ? V.h * 0.02 : 0), escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -125,11 +127,22 @@ async function monta() {
   await n.liga(); ligaAssinatura(); return n;
 }
 
+/** Menu de tela cheia no celular. Escape, um link ou o próprio botão fecham. */
+function ligaMenu({ lenis }) {
+  const b = document.querySelector('.abre-menu'), raiz = document.documentElement, pagina = document.querySelector('.pagina');
+  const muda = (abre) => { raiz.classList.toggle('menu-aberto', abre); b.setAttribute('aria-expanded', abre); b.textContent = abre ? b.dataset.fecha : 'Menu'; pagina.inert = abre; if (abre) lenis.stop(); else lenis.start(); };
+  b.addEventListener('click', () => muda(!raiz.classList.contains('menu-aberto')));
+  /* na captura, para a página já estar solta quando a âncora rolar */
+  document.querySelector('.itens').addEventListener('click', (e) => { if (e.target.closest('a') && raiz.classList.contains('menu-aberto')) muda(false); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && raiz.classList.contains('menu-aberto')) { muda(false); b.focus(); } });
+  matchMedia('(min-width:821px)').addEventListener('change', (e) => { if (e.matches && raiz.classList.contains('menu-aberto')) muda(false); });
+}
+
 /** Entrada da home. Fora dela (cases, Fixa, Toolbox) quem manda é o app em React; ir e voltar é navegação normal. */
 export async function abreHome() {
   const aqui = location.pathname;
   history.scrollRestoration = 'manual'; document.title = t.ui.title; document.documentElement.lang = t.ui.htmlLang;
-  const n = await monta(); ligaCasos(n);
+  const n = await monta(); ligaCasos(n); ligaMenu(n);
   const alvo = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
   if (alvo) n.lenis.scrollTo(alvo, { immediate: true, force: true });
   /* o voltar do navegador pode trocar só o endereço, sem carregar a outra página */

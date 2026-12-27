@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useUi } from '../data/ui';
 import { localePath, useLocale } from '../lib/locale';
 import { LocaleSwitch } from './LocaleSwitch';
@@ -6,6 +7,19 @@ import { LocaleSwitch } from './LocaleSwitch';
 export function SiteHeader() {
   const t = useUi();
   const locale = useLocale();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-aberto', open);
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.documentElement.classList.remove('menu-aberto');
+    };
+  }, [open]);
+
   const items = [
     ['experiencia', t.nav.experiencia],
     ['cases', t.nav.cases],
@@ -18,7 +32,16 @@ export function SiteHeader() {
       <a className="bar__name" href={localePath(locale, '/')}>
         Luiz Filipe Miranda
       </a>
-      <nav className="bar__nav" aria-label={t.navLabel}>
+      <button
+        className="bar__toggle"
+        type="button"
+        aria-expanded={open}
+        aria-controls="menu"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? t.close : 'Menu'}
+      </button>
+      <nav className="bar__nav" id="menu" aria-label={t.navLabel} onClick={() => setOpen(false)}>
         {items.map(([id, label]) => (
           <a key={id} href={localePath(locale, `/#${id}`)}>
             {label}

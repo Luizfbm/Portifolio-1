@@ -6,7 +6,7 @@ export const foto = (src, alt = '', extra = '') => `<div data-gl="imagem" ${extr
 export const abre = (slug) => `data-caso="${slug}" aria-haspopup="dialog"`;
 
 function folha(c) {
-  return `<div class="caso-topo"><span>${esc(c.name)}</span><button class="aperta" data-fecha>${t.fechar}</button></div>
+  return `<div class="caso-topo"><span>${esc(c.name)}</span><button class="aperta" data-fecha>${t.ui.close}</button></div>
   <h2>${esc(c.headline)}</h2><p>${esc(c.summary)}</p>
   <dl class="caso-leituras">${c.readings.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>
   <p>${esc(c.story)}</p>${c.challenge ? `<p style="margin-top:16px">${esc(c.challenge.body)}</p>` : ''}
