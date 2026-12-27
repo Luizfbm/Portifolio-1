@@ -171,3 +171,10 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* monitores grandes: tudo cresce junto, como na home */
+@media (min-width: 1800px) {
+  html {
+    font-size: calc(16px + (100vw - 1800px) * 0.006);
+  }
+}

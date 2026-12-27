@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { amortece, calmo } from './nucleo.js';
 
 /** A assinatura em 3D. Fica parada; só o mouse mexe nela: vira de leve na direção dele e cede onde ele encosta. */
-export function carregaLetra(cor, arquivo = '/assets/home/luiz.bin', campo = 5200, escreve = false) {
+export function carregaLetra(cor, arquivo = '/assets/home/luiz.bin', campo = 5200, escreve = false, depois = null) {
   let pronta = false, inicio = -1;
   const grupo = new THREE.Group(), u = { uM: { value: new THREE.Vector2(999, 999) }, uF: { value: 0 }, uCorte: { value: escreve && !calmo ? -1.3 : 9 } };
   const mat = new THREE.MeshPhysicalMaterial({ color: cor.letra, roughness: 0.34, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.4, sheenRoughness: 0.5, sheenColor: new THREE.Color(cor.realce), envMapIntensity: 0.9 });
@@ -17,7 +17,7 @@ export function carregaLetra(cor, arquivo = '/assets/home/luiz.bin', campo = 520
     // escrita: a tinta avança da esquerda para a direita, com a inclinação da letra
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCorte; varying vec2 vLocal;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((vLocal.x - vLocal.y * 0.42) / 400.0 > uCorte) discard;');
   };
-  fetch(arquivo).then((r) => r.arrayBuffer()).then((b) => {
+  (depois ?? Promise.resolve()).then(() => fetch(arquivo)).then((r) => r.arrayBuffer()).then((b) => {
     const [nv, ni] = new Uint32Array(b, 0, 2), q = new Int16Array(b, 8, nv * 3), idx = new Uint16Array(b.slice(8 + nv * 6, 8 + nv * 6 + ni * 2)), no = new Int8Array(b, 8 + nv * 6 + ni * 2, nv * 3), pos = new Float32Array(nv * 3);
     for (let i = 0; i < pos.length; i++) pos[i] = q[i] / 80;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(no), 3, true)); g.setIndex(new THREE.BufferAttribute(idx, 1));

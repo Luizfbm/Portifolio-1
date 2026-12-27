@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { calmo, clamp } from './nucleo.js';
+import { calmo, clamp, ESTREITO } from './nucleo.js';
 /* Adesivos caindo: nascem acima da seção, descem girando e balançando, somem embaixo e voltam por cima com outro desenho.
    Ficam dentro da cena para passar atrás do título, dos blocos e da letra. Clique solta mais três. */
 const NOMES = ['sabbath', 'prisma', 'monster', 'macintosh', 'vix', 'codigo', 'sabbath-verde', 'monster-holo', 'vix-rosa'];
@@ -10,8 +10,8 @@ const LIMITE = 26, sorte = (a, b) => a + Math.random() * (b - a);
 /** sorteio sem repetir até o monte acabar */
 const monte = (n) => { let m = []; return () => { if (!m.length) m = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5); return m.pop(); }; };
 
-export function criaChuva({ cena, ganchos, V }, ocupado = () => false) {
-  const carrega = new THREE.TextureLoader(), geo = new THREE.PlaneGeometry(1, 1), tex = NOMES.map((n) => { const t = carrega.load(`/assets/home/adesivos/${n}.webp`, () => { t.userData.prop = t.image.width / t.image.height; }); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; });
+export function criaChuva({ cena, ganchos, V }, ocupado = () => false, depois = Promise.resolve()) {
+  const carrega = new THREE.TextureLoader(), geo = new THREE.PlaneGeometry(1, 1), tex = NOMES.map((n) => { const t = new THREE.Texture(); depois.then(() => carrega.load(`/assets/home/adesivos/${n}.webp`, (x) => { t.image = x.image; t.needsUpdate = true; t.userData.prop = x.image.width / x.image.height; })); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t; });
   const grupos = Object.entries(SECOES).map(([id, c]) => ({ id, ...c, el: document.getElementById(id), lista: [], desenho: monte(NOMES.length), faixa: null, comecou: false }));
   const novo = (g, avulso) => {
     const U = { uMapa: { value: tex[0] }, uA: { value: 0 } };
@@ -21,7 +21,7 @@ export function criaChuva({ cena, ganchos, V }, ocupado = () => false) {
     m.renderOrder = -15; m.frustumCulled = false; cena.add(m); const q = { m, U, avulso, x: 0, y: 0, vx: 0, k: 0, e: 1 }; g.lista.push(q); return q;
   };
   const nasce = (g, q, y) => { q.i = g.desenho(); q.U.uMapa.value = tex[q.i]; q.x = (g.faixa() + sorte(0.15, 0.85)) / g.total * V.w; q.y = y; q.v = sorte(0.6, 1.4); q.r = sorte(-0.7, 0.7); q.vr = sorte(-0.4, 0.4); q.fase = sorte(0, 6.283); q.vento = sorte(0.3, 1); q.vx = 0; q.k = 0; q.e = 1; };
-  const comeca = (g) => { g.total = V.w <= 820 ? g.cel : g.n; g.faixa = monte(g.total); if (calmo) g.total = Math.min(4, g.total);
+  const comeca = (g) => { g.total = ESTREITO.matches ? g.cel : g.n; g.faixa = monte(g.total); if (calmo) g.total = Math.min(4, g.total);
     for (let i = 0; i < g.total; i++) { const q = novo(g); nasce(g, q, calmo ? 0 : V.h * (0.35 - (i + Math.random()) / g.total * 1.35)); if (calmo) { const [x, y] = PARADOS[g.id][i]; q.x = x * V.w; q.y = y * V.h; q.r *= 0.35; } } g.comecou = true; };
   ganchos.mede.push(() => grupos.forEach((g) => { const b = g.el.getBoundingClientRect(); g.topo = b.top + scrollY; g.h = b.height; }));
   addEventListener('click', (e) => { if (calmo || e.target.closest('a,button,dialog') || ocupado(e.clientX - V.w / 2, V.h / 2 - e.clientY)) return;

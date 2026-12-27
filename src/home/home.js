@@ -1,6 +1,6 @@
 import './home.css';
 import * as THREE from 'three';
-import { criarNucleo, progresso, amortece, clamp, lerp, suave, toque, calmo } from './nucleo.js';
+import { criarNucleo, progresso, amortece, clamp, lerp, suave, toque, calmo, ESTREITO } from './nucleo.js';
 import { pessoa, site, casos, produto, ferramentas, esc, t, idioma, caminho } from './dados.js';
 import { lista, foto, imagem, abre, ligaCasos } from './painel.js';
 import { assinatura, ligaAssinatura } from './assinatura.js';
@@ -49,14 +49,16 @@ async function monta() {
   const n = criarNucleo({ fundo: '#0d0e10', tinta: '#ecebe6', raio: 0.58, aberra: 0.12, aberraTexto: 0, aberraRastro: 0.22, escuro: 0.35, cinza: 0.85, canto: 0, onda: 0.22, dobra: 0.24, dobraTexto: 0.08, alfa: true, grade: { linha: (V) => V.h / 3, topo: (V) => V.h / 3, forca: 0.05, cruz: 0.2, puxa: 9, dobra: 0.03 } });
   const { est, V, cena, renderer } = n, $ = (s) => document.querySelector(s), tambor = $('.tambor'), fichas = [...document.querySelectorAll('.ficha')], tunel = $('.tunel'), contato = $('.contato'), marca = $('.trilha i'), tit = tunel.querySelector('h2'), exp = $('.exp'), cargos = [...document.querySelectorAll('.cargo')], escolas = $('.escolas'), lados = [...document.querySelectorAll('.cargo .lado')];
   let H = 1, Y = {}; n.ganchos.mede.push(() => { const y = (e) => { const b = e.getBoundingClientRect(); return { y: b.top + scrollY, h: b.height }; }; H = document.documentElement.scrollHeight - V.h; Y = { contato: y(contato), exp: y(exp), cargos: cargos.map(y), escolas: y(escolas), prod: y($('.prod')) };
-    /* no celular a letra mora no vão entre o texto de cima e o título */
+    /* a letra mora no vão entre o texto de cima e o título, em qualquer tela */
     const vao = (s) => { const a = $(`${s} > .g`).lastElementChild.getBoundingClientRect().bottom, c = $(`${s} .abre-pe`).getBoundingClientRect().top, o = $(s).getBoundingClientRect().top; return { meio: (a + c) / 2 - o, alto: c - a }; }; Y.vaos = [vao('.abertura'), vao('.contato')]; });
   await document.fonts.load('600 92px "Archivo Variable"');
 
   if (renderer) {
     cena.environment = ambiente(renderer); cena.environmentIntensity = 0.95; renderer.toneMapping = THREE.NeutralToneMapping;
     /* hello world recebe quem chega; Luiz assina no fim */
-    const saudacao = carregaLetra(cor, '/assets/home/hello.bin', 2600, true), rubrica = carregaLetra(cor, '/assets/home/luiz.bin', 5200, true); cena.add(saudacao.grupo, rubrica.grupo);
+    /* a assinatura e os adesivos só aparecem no fim: baixam depois que a abertura está pronta, ou assim que a pessoa rolar */
+    const depois = new Promise((ok) => { setTimeout(ok, 3500); addEventListener('scroll', ok, { once: true, passive: true }); });
+    const saudacao = carregaLetra(cor, '/assets/home/hello.bin', 2600, true), rubrica = carregaLetra(cor, '/assets/home/luiz.bin', 5200, true, depois); cena.add(saudacao.grupo, rubrica.grupo);
     cena.add(new THREE.HemisphereLight(cor.ceu, cor.chao, 0.85)); const sol = new THREE.DirectionalLight('#ffffff', 1.9); sol.position.set(-0.6, 0.9, 0.9); cena.add(sol);
     const contra = new THREE.DirectionalLight(cor.realce, 1.1); contra.position.set(0.8, -0.2, -0.4); cena.add(contra); const luz = new THREE.PointLight(cor.realce, 0, 0, 0); cena.add(luz);
     const fundo = criaFundo(cena, casa), videos = preparaVideos(casos);
@@ -71,16 +73,16 @@ async function monta() {
 
     // vale o lugar de descanso do bloco: ele foge do mouse antes do clique chegar
     const noBloco = (x, y) => B.lista.some((q) => q.ts > 1 && Math.abs(q.tx - x) < 26 && Math.abs(q.ty - y) < 26);
-    n.chuva = criaChuva(n, noBloco);
+    n.chuva = criaChuva(n, noBloco, depois);
     addEventListener('click', (e) => { if (e.target.closest('a,button,img,dialog')) return; const x = e.clientX - V.w / 2, y = V.h / 2 - e.clientY; if (noBloco(x, y)) pulo = { x, y }; });
     n.ganchos.quadro.push(({ y, t, dt, vel, ponteiro: p }) => {
-      const mob = V.w <= 820, ativo = p.dentro && !toque && !calmo;
+      const mob = ESTREITO.matches, ativo = p.dentro && !toque && !calmo;
       luz.position.set(p.sx, p.sy, 260); luz.intensity = amortece(luz.intensity, ativo ? 1.1 : 0, 5, dt);
       let naSala = 0, tom = casa;
       /* nome */
-      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = (mob ? V.h / 2 - vaga.meio : V.h * 0.085) + lado * g * V.h * 0.95;
+      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + lado * g * V.h * 0.95;
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
-      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36, mob ? vaga.alto * 2.3 : 1e4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, mob ? vaga.alto * 1.45 : 1e4); letra.anda(est, { x: 0, y: ny - (ola && !mob ? V.h * 0.02 : 0), escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
+      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -135,7 +137,7 @@ function ligaMenu({ lenis }) {
   /* na captura, para a página já estar solta quando a âncora rolar */
   document.querySelector('.itens').addEventListener('click', (e) => { if (e.target.closest('a') && raiz.classList.contains('menu-aberto')) muda(false); }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && raiz.classList.contains('menu-aberto')) { muda(false); b.focus(); } });
-  matchMedia('(min-width:821px)').addEventListener('change', (e) => { if (e.matches && raiz.classList.contains('menu-aberto')) muda(false); });
+  ESTREITO.addEventListener('change', (e) => { if (!e.matches && raiz.classList.contains('menu-aberto')) muda(false); });
 }
 
 /** Entrada da home. Fora dela (cases, Fixa, Toolbox) quem manda é o app em React; ir e voltar é navegação normal. */

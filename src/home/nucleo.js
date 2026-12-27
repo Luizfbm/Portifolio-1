@@ -9,6 +9,8 @@ import Lenis from 'lenis';
 export const D = 1000; // distância da câmera, em px: em z=0, 1 unidade = 1 px
 const GX = 40, GY = 24;
 export const mq = (q) => matchMedia(q).matches;
+/** Celular em pé, tablet em pé ou celular deitado: a mesma condição do home.css. */
+export const ESTREITO = matchMedia('(max-width: 820px), (max-height: 500px)');
 export const calmo = mq('(prefers-reduced-motion: reduce)');
 export const toque = !mq('(hover: hover) and (pointer: fine)');
 export const lerp = (a, b, t) => a + (b - a) * t;
