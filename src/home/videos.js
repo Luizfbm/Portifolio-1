@@ -23,7 +23,7 @@ export function preparaVideos(casos) {
       if (perto && toque && !poupa) baixa(q.i);
       const x = lista.get(q.i); if (!x) return;
       if (naFrente !== x.tocando) { x.tocando = naFrente; if (naFrente) x.v.play().catch(() => {}); else x.v.pause(); }
-      if (naFrente && x.v.readyState >= 3 && x.v.currentTime > 0.04 && !x.tx) { x.tx = new THREE.VideoTexture(x.v); x.tx.colorSpace = THREE.SRGBColorSpace; q.U.uMapa.value = x.tx; }
+      if (naFrente && x.v.readyState >= 3 && x.v.currentTime > 0.04 && !x.tx) { x.tx = new THREE.VideoTexture(x.v); x.tx.colorSpace = THREE.SRGBColorSpace; q.U.uMapa.value = x.tx; q.U.uVideo.value = 1; }
     }
   };
 }
