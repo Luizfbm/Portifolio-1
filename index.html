@@ -33,6 +33,12 @@
     <script>
       // Evita o flash de tema errado: o modo é resolvido antes da primeira pintura.
       (() => {
+        // A home é sempre escura; sem isto ela pisca em branco antes do estilo chegar.
+        if (/^\/(en\/?)?$/.test(location.pathname)) {
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.style.background = '#0d0e10';
+          return;
+        }
         try {
           const stored = localStorage.getItem('luz:theme');
           const theme =

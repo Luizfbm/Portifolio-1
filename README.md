@@ -2,13 +2,13 @@
 
 Meu portfólio: https://portfolio.luizfbm.win (em inglês em `/en`).
 
-Hero com retrato e feixes de luz em 3D, experiência com números reais, o Fixa (o produto que estou construindo para lançar), cinco cases com prints, arquitetura e código, e o CV para baixar.
+A home é uma cena em WebGL: um "hello world" em 3D, a experiência com números reais, os projetos girando num tambor e, no fim, uma chuva de adesivos com o que eu gosto. Tem também o Fixa (o produto que estou construindo para lançar), cinco cases com prints, arquitetura e código, e o CV para baixar.
 
 ## Stack
 
-- Vite, React 19 e TypeScript
-- React Three Fiber para os feixes do hero (carregado só depois da primeira pintura)
-- Motion e Lenis para scroll e transições
+- Vite e TypeScript
+- three.js e Lenis na home, sem React (`src/home`)
+- React 19, React Router e Motion nas páginas de dentro (cases, Fixa e Toolbox)
 - Cloudflare Workers servindo o `dist/` como assets estáticos
 
 ## Rodando
@@ -26,6 +26,9 @@ O GitHub Actions (`.github/workflows/ci.yml`) roda o build em todo PR e em todo 
 
 ## Onde mexer
 
+- `src/main.tsx`: decide se a visita é da home (`src/home`) ou do app em React (`src/interno.tsx`)
+- `src/home/home.js`: a página e a cena; `cores.js` tem a paleta, `textos.js` o que é só da home, `chuva.js` os adesivos
+- `public/assets/home/`: as letras 3D, o retrato e os adesivos
 - `src/data/site.ts`: hero, experiência, stack e formação, em português e inglês
 - `src/data/cases.ts`: os cases (texto em português, código, prints, diagramas)
 - `src/data/cases.en.ts`: o texto dos cases em inglês
@@ -36,3 +39,10 @@ O GitHub Actions (`.github/workflows/ci.yml`) roda o build em todo PR e em todo 
 - `public/cv/`: currículos em PDF, vindos do repositório Resume
 
 O `vite.config.ts` gera `dist/en.html`, `dist/cases/*.html` e `dist/en/cases/*.html` com título, descrição e imagem de cada rota, além de `sitemap.xml` e `robots.txt`.
+
+## Créditos
+
+- Letras 3D e assinatura: fonte WindSong (SIL Open Font License)
+- Ícones do contato: Remix Icon
+- Letreiro VIX: fonte Modak; `</>`: Pixelify Sans (as duas SIL OFL)
+- Black Sabbath, Pink Floyd, Monster e Macintosh são marcas e obras dos seus donos; os adesivos são só homenagem

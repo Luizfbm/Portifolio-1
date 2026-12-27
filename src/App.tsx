@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './lib/theme';
 import { useUi } from './data/ui';
 import { jumpTo, useSmoothScroll } from './lib/smoothScroll';
 import { resolveScrollAnchor, type ScrollAnchor } from './lib/scrollAnchor';
-import Home from './pages/Home';
 import CaseStudyPage from './pages/CaseStudyPage';
 import ToolPage from './pages/ToolPage';
 import ProductPage from './pages/ProductPage';
@@ -47,6 +46,12 @@ function Positioning() {
   return null;
 }
 
+/** A home vive fora deste app: o endereço já mudou, falta carregar a página dela. */
+function ParaHome() {
+  useEffect(() => location.reload(), []);
+  return null;
+}
+
 function Shell() {
   useSmoothScroll();
   const t = useUi();
@@ -62,15 +67,15 @@ function Shell() {
         {t.skip}
       </a>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<ParaHome />} />
         <Route path="/cases/:slug" element={<CaseStudyPage />} />
-        <Route path="/en" element={<Home />} />
+        <Route path="/en" element={<ParaHome />} />
         <Route path="/en/cases/:slug" element={<CaseStudyPage />} />
         <Route path="/fixa" element={<ProductPage />} />
         <Route path="/en/fixa" element={<ProductPage />} />
         <Route path="/toolbox/:slug" element={<ToolPage />} />
         <Route path="/en/toolbox/:slug" element={<ToolPage />} />
-        <Route path="*" element={<Home />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
   );
