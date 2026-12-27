@@ -16,7 +16,9 @@ import { preparaVideos } from './videos.js';
 
 const retrato = () => `<figure class="retrato"><div data-gl="imagem"><img src="/assets/home/luiz-astro.webp" alt="${esc(t.retrato)}"></div>${assinatura()}</figure>`;
 // a separação de cor fica só na borda do tambor e no rastro do mouse, quase imperceptível
-const FRAG_TAMBOR = TAMBOR_F.replace('* 0.026 * b', '* 0.003 * b').replace('0.016 * b', '0.002 * b').replace('uVel * 0.0003', 'uVel * 0.00006').replace('d * m * 0.035', 'd * m * 0.01').replace('smoothstep(0.34, 0.95, abs(vA))', 'smoothstep(0.26, 0.72, abs(vA))').replace('smoothstep(0.35, 1.15, abs(vA))', 'smoothstep(0.26, 0.8, abs(vA))');
+const FRAG_TAMBOR = TAMBOR_F.replace('* 0.026 * b', '* 0.003 * b').replace('0.016 * b', '0.002 * b').replace('uVel * 0.0003', 'uVel * 0.00006').replace('d * m * 0.035', 'd * m * 0.01').replace('smoothstep(0.34, 0.95, abs(vA))', 'smoothstep(0.26, 0.72, abs(vA))').replace('smoothstep(0.35, 1.15, abs(vA))', 'smoothstep(0.26, 0.8, abs(vA))')
+  /* o three não converte a cor de vídeo em shader próprio: sem isto o preto vira cinza */
+  .replace('uniform float uVel,', 'uniform float uVideo, uVel,').replace('c /= w;', 'c /= w; if (uVideo > 0.5) c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));');
 const VERT_TAMBOR = TAMBOR_V.replace('uR * 0.09', 'uR * 0.058').replace('uR * 0.12', 'uR * 0.075').replace('uniform float uGiro', 'uniform float uSobe, uGiro').replace('sin(a) * uR', 'uSobe + sin(a) * uR');
 const PASSO = 0.62; // ângulo entre um projeto e o próximo
 
@@ -29,7 +31,7 @@ const html = () => `
  <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><a class="cv" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
 <section class="quem g" id="quem">${retrato()}<div class="fala"><p class="pauta" data-rolo>${esc(frases[0])}</p><p class="pauta apagado" data-rolo>${esc(frases[1])} ${t.trajetoria}</p></div></section>
 <section class="exp" id="experiencia"><h2 data-gl="texto">${t.ui.sections.experiencia.title}</h2>${site.roles.map((r, i) => `<article class="cargo g" data-forma="${['servidor', 'celular', 'banco'][i]}"><div class="lado"><h3 class="cia">${esc(r.company.replace(' (Sistemas Online)', ''))}</h3><p class="fn">${esc(r.title)}</p><p>${esc(r.period)}</p></div><div class="feitos"><p class="pauta media apagado" data-rolo>${esc(r.summary)}</p><ul>${r.bullets.map((b) => `<li class="pauta media" data-rolo>${esc(b)}</li>`).join('')}</ul>${lista(r.stack, 'pecas')}</div></article>`).join('')}</section>
-<section class="prod" id="produto"><h2 data-gl="texto">${t.fixa}</h2><div class="g">${foto(produto.cover.src, produto.cover.alt, 'class="larga"')}</div>
+<section class="prod" id="produto"><h2 data-gl="texto">${t.fixa}</h2><div class="g">${foto(produto.cover.src, produto.cover.alt, 'class="larga" tabindex="0"')}</div>
  <div class="g"><div class="botoes" style="align-content:start"><button class="bt cheio aperta" ${abre('fixa')}>${t.ui.product.howBuilt}</button><a class="bt aperta" href="${caminho(produto.path)}">${t.ui.product.seePage}</a><a class="bt aperta" href="${produto.cta.href}">${esc(produto.cta.label)}</a></div><p class="pauta media duas" data-rolo>${esc(produto.promise)} ${esc(produto.pitch)}</p></div>
  <div class="g itens3">${[...produto.steps, ...produto.facts].map((s) => `<div data-rolo><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></div>`).join('')}</div></section>
 <section class="tambor" id="cases"><div class="tambor-fixo">${casos.map((c) => `<div class="so-celular">${c.video ? `<video class="rolo-video" poster="${c.video.poster}" data-src="${c.video.src}" muted loop playsinline preload="none" aria-label="${esc(c.video.label)}"></video>` : foto(imagem(c), c.screens[0].alt)}</div><article class="ficha g"><h3>${esc(c.name)}</h3><div class="diz"><p>${esc(c.headline)}</p><p class="cor2">${c.stack.slice(0, 5).map(esc).join(', ')}</p></div><button class="bt cheio aperta" ${abre(c.slug)}>${t.porDentro}</button></article>`).join('')}</div></section>
@@ -65,8 +67,8 @@ async function monta() {
     const formas = Object.fromEntries(['chaves', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)])); formas.chaves = formas.chaves.filter((p) => !p[3]);
     const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
     B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); });
-    const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
-    const raiz = document.documentElement; let carregou = false, corre = 0, pulo = null, perto = false, modo = '', desde = -9;
+    const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
+    const raiz = document.documentElement; let yAntes = scrollY, carregou = false, corre = 0, pulo = null, perto = false, modo = '', desde = -9;
     const tun = new THREE.Group(); cena.add(tun); tun.visible = false;
     const placas = site.stackGroups.flatMap((g) => g.items).map((s, i, a) => { const { t, r } = placa(s), m = new THREE.Mesh(new THREE.PlaneGeometry(r * 58, 58), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = 4; tun.add(m); return { m, a: i * 2.399, r: 300 + (i % 4) * 60, z: i * (4800 / a.length) }; });
     /* no celular a forma ocupa a mesma altura em todas as seções e vira conforme a pessoa rola */
@@ -99,28 +101,41 @@ async function monta() {
         naSala = dentro ? suave(clamp(Math.min(1 - topo / (V.h * 0.55), (resto - V.h * 0.45) / (V.h * 0.5)))) : 0; tom = SALAS[casos[Math.round(clamp(giro, 0, casos.length - 1))].slug];
         fichas.forEach((f, i) => { const d = Math.abs(giro - i), o = dentro ? clamp((0.36 - d) / 0.14) : 0; if (f._o === o) return; f._o = o; f.style.opacity = o; f.style.visibility = o > 0.02 ? 'visible' : 'hidden'; f.style.transform = `translate3d(0,${((i - giro) * 90).toFixed(1)}px,0)`; });
       }
-      const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); if (raiz._ct !== claro) { raiz._ct = claro; raiz.style.setProperty('--veu', (1 - claro).toFixed(3)); }
+      const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); if (raiz._ct !== claro) { raiz._ct = claro; raiz.style.setProperty('--veu', (mob ? Math.max(1 - claro, naSala * 0.94) : 1 - claro).toFixed(3)); }
       /* no celular o texto do topo sai antes de passar por baixo do menu */
       if (mob) { const o = clamp(1 - (y - 8) / 90); if (topoTexto._o !== o) { topoTexto._o = o; topoTexto.style.opacity = o; } }
       if (ola && y > V.h * 2) rubrica.apaga();
       /* túnel */
       progresso(tunel, est); const tt = (y - tunel._cx.y + V.h) / (tunel._cx.h + V.h), noTunel = tt > 0.02 && tt < 0.98; tun.visible = noTunel;
-      if (noTunel) { const f = suave(clamp(Math.min((tt - 0.1) / 0.2, (0.96 - tt) / 0.18))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260); }); }
-      const ot = suave(clamp(Math.min((tt - 0.24) / 0.14, (0.92 - tt) / 0.12))); if (tit._o !== ot) { tit._o = ot; tit.style.opacity = ot; tit.style.transform = `scale(${lerp(0.9, 1, ot)})`; }
+      const ot = suave(clamp(Math.min((tt - 0.24) / 0.14, ((ESTREITO.matches ? 0.74 : 0.92) - tt) / (ESTREITO.matches ? 0.08 : 0.12))));
+      if (noTunel) { const f = suave(clamp(Math.min((tt - 0.1) / 0.2, ((mob ? 0.76 : 0.96) - tt) / (mob ? 0.12 : 0.18)))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260);
+        /* na tela estreita a palavra apaga quando cruza o título, senão ninguém lê nenhum dos dois */
+        if (mob) { const e = V.h / 2 / Math.tan(n.camera.fov * Math.PI / 360), k = e / Math.max(1, e - z), r = tit.getBoundingClientRect(); q.m.material.opacity *= lerp(1, 0.1 + 0.9 * clamp((Math.abs(q.m.position.y * k - (V.h / 2 - r.top - r.height / 2)) - r.height / 2 - 29 * k) / 40), ot); } }); }
+      if (tit._o !== ot) { tit._o = ot; tit.style.opacity = ot; tit.style.transform = `scale(${lerp(0.9, 1, ot)})`; }
 
       /* blocos: chaves em volta do nome, uma forma por emprego, engrenagens do tambor, poeira do túnel */
-      let m = 'solto', k = -1; const meio = y + V.h * 0.5;
-      if (nome.visible && b < 0.6) m = 'chaves'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < 0.9) m = 'tunel'; else { k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
+      let m = 'solto', k = -1; const meio = y + V.h * (mob ? 0.82 : 0.5); /* no celular a forma já chega montada, em vez de se montar em cima do texto */
+      if (nome.visible && b < 0.6) m = 'chaves'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
+        Y.cargos.forEach((c, i) => { const antes = Y.cargos[i - 1]; if (y >= Math.min(c.y + 118 - V.h * 0.45, Math.max(c.y - V.h * 0.82, antes ? antes.y + 250 : -1e9))) k = i; }); const u = Y.cargos.at(-1); if (y > u.y + u.h) k = -1; }
+        else k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
       if (m !== modo) { modo = m; desde = t; }
-      const F = formas[m], cel = mob ? Math.min(V.w * 0.225, 130) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
+      const F = formas[m], cel = mob ? Math.min(V.w * 0.225, 106) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
       if (m === 'chaves') { esc = V.h * (mob ? 0.0085 : 0.0175); ox = 0; oy = ny; rot.set(calmo ? 0 : -p.sy / V.h * 0.22, calmo ? 0 : p.sx / V.w * 0.3, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
       else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * 0.9; if (mob) vira(oy); }
       const meiaChave = V.w / 2 / esc * (mob ? 0.82 : 0.76);
+      const desce = y - yAntes, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y;
       B.lista.forEach((q, i) => {
+        if (mob && !calmo) {
+          /* a forma anda junto com a página, sem ficar para trás, e troca de lugar encolhida, sem atravessar o texto */
+          if (q.dono === 'forma') q.y += desce;
+          const dono = m === 'chaves' ? 'chaves' : naMao ? 'forma' : m, lugar = naMao ? m : dono;
+          if (q.lugar !== lugar && (naMao || q.dono === 'forma')) { q.ts = 0; q.tx = q.x; q.ty = q.y; q.tz = q.z; if (q.s > 0.6 && Math.abs(q.y) < V.h * 0.55) return; q.s = 0; q.chega = naMao; }
+          q.lugar = lugar; q.dono = dono;
+        }
         if (!calmo && t - desde < q.atraso * 0.3) return;
-        if (F) { const f = F[i]; if (!f) { q.ts = 0; return; } v3.set(f[0], f[1], f[2]); if (m === 'chaves') v3.x += Math.sign(f[0]) * (meiaChave - 5); const lx = m === 'chaves' ? Math.sign(f[0]) * (meiaChave - 5) : 0; if (lx) { v3.x -= lx; v3.applyEuler(rot); v3.x += lx; } else v3.applyEuler(rot); q.tx = ox + v3.x * esc; q.ty = oy + v3.y * esc; q.tz = 60 + v3.z * esc; q.ts = lista && m !== 'chaves' ? 0 : esc; q.tc = f[3]; }
+        if (F) { const f = F[i]; if (!f) { q.ts = 0; return; } v3.set(f[0], f[1], f[2]); if (m === 'chaves') v3.x += Math.sign(f[0]) * (meiaChave - 5); const lx = m === 'chaves' ? Math.sign(f[0]) * (meiaChave - 5) : 0; if (lx) { v3.x -= lx; v3.applyEuler(rot); v3.x += lx; } else v3.applyEuler(rot); q.tx = ox + v3.x * esc; q.ty = oy + v3.y * esc; q.tz = 60 + v3.z * esc; q.ts = lista && m !== 'chaves' ? 0 : esc; q.tc = f[3]; if (q.chega) { q.chega = false; q.x = q.tx + (q.atraso - 0.5) * 60; q.y = q.ty + 30 * q.atraso; q.z = q.tz - 60; q.vx = q.vy = q.vz = 0; q.c = q.tc; } }
         else if (m === 'tambor') { const L = i % 2 ? 1 : -1, j = i >> 1, fila = j % 2, a = ((j >> 1) / 34) * 1.7 - 0.85, an = ((a + giro * PASSO + 8.5) % 1.7) - 0.85; if (j >= 68) { q.ts = 0; return; } q.tx = mob ? L * (V.w / 2 - 3) : L * (tm / 2 + 34 + fila * 19); q.ty = sobe + Math.sin(an) * R + R * 0.058; q.tz = R * (1 - Math.cos(an)) - R * 0.075; q.ts = mob ? (fila ? 0 : 11) : 17; q.tc = (j >> 1) % 7 === 0 ? 1 : 0; if (Math.abs(q.ty - q.y) > R * 0.9) { q.y = q.ty; q.z = q.tz; q.vy = q.vz = 0; } }
         else if (m === 'tunel') { const d = rnd[i], z = ((d.z + corre) % 4200) - 3300; q.tx = Math.cos(d.a) * d.r * 1.3; q.ty = Math.sin(d.a) * d.r; q.tz = z; q.ts = d.t * clamp((z + 3300) / 900); q.tc = i % 9 === 0 ? 1 : 0; if (Math.abs(z - q.z) > 1500) { q.x = q.tx; q.y = q.ty; q.z = z; q.vx = q.vy = q.vz = 0; q.s = 0; } }
         else q.ts = 0;
@@ -128,7 +143,7 @@ async function monta() {
       if (pulo) { for (const q of B.lista) { if (q.ts < 1) continue; const dx = q.x - pulo.x, dy = q.y - pulo.y, d = Math.hypot(dx, dy) + 1, f = 1500 * Math.exp(-d / 420); q.vx += dx / d * f + (q.atraso - 0.5) * 500; q.vy += dy / d * f * 0.6 + 620 + q.atraso * 520; q.vz += 260 + q.atraso * 640; } pulo = null; }
       perto = ativo && !!F && noBloco(p.x, p.y);
       if (raiz._mao !== perto) { raiz._mao = perto; document.body.style.cursor = perto ? 'pointer' : ''; }
-      v3.set(p.sx, p.sy, 0); B.anda(dt, { mouse: ativo ? v3 : null, raio: 130, forca: 9000, rigidez: m === 'tambor' || m === 'tunel' ? 160 : 58, atrito: m === 'tambor' || m === 'tunel' ? 16 : 9, girar: 0.02, base: F ? rot : null });
+      v3.set(p.sx, p.sy, 0); B.anda(dt, { mouse: ativo ? v3 : null, raio: mob ? 84 : 130, forca: 9000, rigidez: m === 'tambor' || m === 'tunel' ? 160 : 58, atrito: m === 'tambor' || m === 'tunel' ? 16 : 9, girar: 0.02, base: F ? rot : null });
     });
   }
   n.ganchos.quadro.push(({ y }) => (marca.style.transform = `translate3d(0,${(clamp(y / H) * 130).toFixed(1)}px,0)`));
