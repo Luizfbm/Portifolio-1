@@ -11,6 +11,8 @@ const GX = 40, GY = 24;
 export const mq = (q) => matchMedia(q).matches;
 /** Celular em pé, tablet em pé ou celular deitado: a mesma condição do home.css. */
 export const ESTREITO = matchMedia('(max-width: 820px), (max-height: 500px)');
+/** Celular deitado: baixo demais para o tambor, os projetos viram lista. */
+export const DEITADO = matchMedia('(max-height: 500px)');
 export const calmo = mq('(prefers-reduced-motion: reduce)');
 export const toque = !mq('(hover: hover) and (pointer: fine)');
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -189,8 +191,11 @@ export function criarNucleo({ fundo, tinta, raio = 0.62, aberra = 1, cinza = 0, 
     if (malhaGrade) { const cs = getComputedStyle(document.documentElement), m = parseFloat(getComputedStyle(document.querySelector('.pagina')).paddingLeft); est.cols = parseInt(cs.getPropertyValue('--cols')) || 3; est.m = m; est.col = (V.w - 2 * m) / est.cols; est.lin = grade.linha?.(V, est.col) ?? V.h / 3; UG.uRes.value.set(V.w, V.h); UG.uM.value = m; UG.uCol.value = est.col; UG.uN.value = est.cols; UG.uLin.value = est.lin; UG.uTopo.value = grade.topo?.(V) ?? 0; UG.uRaio.value = V.raio; }
     ganchos.mede.forEach((f) => f(est));
   }
+  /* a altura vem do canvas (100lvh), que não muda quando a barra do navegador some: com innerHeight a cena esticava no celular */
+  let medida = '';
   function dimensiona() {
-    V.w = document.documentElement.clientWidth; V.h = innerHeight; V.raio = V.h * raio;
+    const w = document.documentElement.clientWidth, h = canvas.clientHeight || innerHeight, nova = `${w}x${h}`; if (nova === medida) return; medida = nova;
+    V.w = w; V.h = h; V.raio = V.h * raio;
     if (renderer) { renderer.setPixelRatio(Math.min(devicePixelRatio, dpr)); renderer.setSize(V.w, V.h, false); }
     camera.aspect = V.w / V.h; camera.fov = (2 * Math.atan(V.h / 2 / D) * 180) / Math.PI; camera.updateProjectionMatrix();
     mede();
@@ -242,6 +247,10 @@ export function criarNucleo({ fundo, tinta, raio = 0.62, aberra = 1, cinza = 0, 
   }
 
   addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; ponteiro.x = e.clientX - V.w / 2; ponteiro.y = V.h / 2 - e.clientY; if (!ponteiro.dentro) { ponteiro.sx = ponteiro.x; ponteiro.sy = ponteiro.y; } ponteiro.dentro = true; }, { passive: true });
+  /* o dedo vale como mouse enquanto encosta, inclusive rolando (o pointermove é cancelado quando a rolagem começa) */
+  const dedo = (e) => { const d = e.touches[0]; if (!d) return; ponteiro.x = d.clientX - V.w / 2; ponteiro.y = V.h / 2 - d.clientY; if (!ponteiro.dentro) { ponteiro.sx = ponteiro.x; ponteiro.sy = ponteiro.y; } ponteiro.dentro = true; };
+  addEventListener('touchstart', dedo, { passive: true }); addEventListener('touchmove', dedo, { passive: true });
+  for (const f of ['touchend', 'touchcancel']) addEventListener(f, (e) => { if (!e.touches.length) ponteiro.dentro = false; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => (ponteiro.dentro = false));
 
   async function liga() {
