@@ -62,16 +62,28 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.case__back:hover .case__back-mark,
 .case__back:focus-visible .case__back-mark {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--sweep-bottom);
 }
 
-.case__back:hover .case__back-mark svg,
+@media (hover: hover) {
+  .case__back:hover .case__back-mark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--sweep-bottom);
+  }
+}
+
 .case__back:focus-visible .case__back-mark svg {
   transform: translateX(-0.18rem);
+}
+
+@media (hover: hover) {
+  .case__back:hover .case__back-mark svg {
+    transform: translateX(-0.18rem);
+  }
 }
 
 .case__context {
@@ -288,9 +300,11 @@
     border-color var(--dur-fast) var(--ease-light);
 }
 
-.code__tabs button:hover {
-  color: var(--ink-2);
-  background: var(--plane-lit);
+@media (hover: hover) {
+  .code__tabs button:hover {
+    color: var(--ink-2);
+    background: var(--plane-lit);
+  }
 }
 
 .code__tabs button.is-active {
@@ -372,9 +386,14 @@
   transition: color var(--dur-fast) var(--ease-light);
 }
 
-.case__next a:hover .case__next-name,
 .case__next a:focus-visible .case__next-name {
   color: var(--accent);
+}
+
+@media (hover: hover) {
+  .case__next a:hover .case__next-name {
+    color: var(--accent);
+  }
 }
 
 @media (max-width: 780px) {

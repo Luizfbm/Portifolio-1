@@ -154,11 +154,21 @@ button {
   top: 1rem;
 }
 
-@media (pointer: coarse) {
-  a,
-  button {
-    -webkit-tap-highlight-color: transparent;
-  }
+/* no toque: sem o clarão cinza, sem espera de toque duplo e sem selecionar o texto dos botões */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+button,
+.button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
