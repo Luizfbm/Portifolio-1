@@ -5,6 +5,7 @@ import { useUi } from '../data/ui';
 import { localePath, useLocale } from '../lib/locale';
 import { CaseBody } from '../components/CaseBody';
 import { BackLink } from '../components/BackLink';
+import { iconeDoLink } from '../lib/icones';
 import { SiteHeader } from '../components/SiteHeader';
 import { SweepLink } from '../components/SweepLink';
 
@@ -41,7 +42,7 @@ export default function CaseStudyPage() {
             <ul className="case__links">
               {study.links.map((link) => (
                 <li key={link.href}>
-                  <SweepLink href={link.href} external>
+                  <SweepLink href={link.href} icon={iconeDoLink(link.href)} external>
                     {link.label}
                   </SweepLink>
                 </li>

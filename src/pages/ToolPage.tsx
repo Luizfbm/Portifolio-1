@@ -5,6 +5,7 @@ import { useUi } from '../data/ui';
 import { localePath, useLocale } from '../lib/locale';
 import { CaseVideo } from '../components/CaseVideo';
 import { BackLink } from '../components/BackLink';
+import { GITHUB } from '../lib/icones';
 import { SiteHeader } from '../components/SiteHeader';
 import { SweepLink } from '../components/SweepLink';
 import { CopyLine } from '../components/toolbox/CopyLine';
@@ -41,7 +42,7 @@ export default function ToolPage() {
             <p className="case__summary">{tool.pitch}</p>
             <ul className="case__links">
               <li>
-                <SweepLink href={tool.repo} external>
+                <SweepLink href={tool.repo} icon={GITHUB} external>
                   {t.repo}
                 </SweepLink>
               </li>
