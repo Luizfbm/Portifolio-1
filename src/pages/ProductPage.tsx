@@ -6,6 +6,7 @@ import { useUi } from '../data/ui';
 import { localePath, useLocale } from '../lib/locale';
 import { CaseBody, CaseScreens } from '../components/CaseBody';
 import { ProductActions, ProductStatus } from '../components/ProductFeature';
+import { BackLink } from '../components/BackLink';
 import { SiteHeader } from '../components/SiteHeader';
 
 const index = (n: number) => String(n).padStart(2, '0');
@@ -32,21 +33,7 @@ export default function ProductPage() {
       <main className="case product-page" id="conteudo">
         <header className="case__head">
           <div className="shell">
-            <Link className="case__back" to={localePath(locale, '/#produto')}>
-              <span className="case__back-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false">
-                  <path
-                    d="m12 19l-7-7l7-7m7 7H5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <span className="varre varre--nav">{t.back}</span>
-            </Link>
+            <BackLink to={localePath(locale, '/#produto')}>{t.back}</BackLink>
             <p className="case__context product-page__name">{product.name}</p>
             <h1 className="case__title">{product.promise}</h1>
             <p className="case__summary">{product.summary}</p>
@@ -102,6 +89,7 @@ export default function ProductPage() {
               <span className="meta">{ui.caseNext}</span>
               <span className="case__next-name varre varre--nav">{firstCase.name}</span>
             </Link>
+            <BackLink to={localePath(locale, '/#produto')}>{t.back}</BackLink>
           </nav>
         </div>
       </main>

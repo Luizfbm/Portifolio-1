@@ -26,6 +26,8 @@ export function carregaLetra(cor, arquivo = '/assets/home/luiz.bin', campo = 520
   const e = { rx: 0, ry: 0, vx: 0, vy: 0, mx: 0, my: 0 }, v = new THREE.Vector3();
   return {
     grupo,
+    /** Quase toda escrita: a palavra já dá para ler. */
+    escrita: () => pronta && u.uCorte.value > 0.75,
     /** Escreve de novo na próxima vez que aparecer. */
     apaga() { if (escreve && !calmo) { inicio = -1; u.uCorte.value = -1.3; } },
     anda({ t, dt, V, ponteiro: p }, { x, y, escala, tomba, ativo }) {
