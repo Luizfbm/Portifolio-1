@@ -25,7 +25,7 @@ export function criaChuva({ cena, ganchos, V }, ocupado = () => false, depois = 
     for (let i = 0; i < g.total; i++) { const q = novo(g); nasce(g, q, calmo ? 0 : V.h * (0.35 - (i + Math.random()) / g.total * 1.35)); if (calmo) { const [x, y] = PARADOS[g.id][i]; q.x = x * V.w; q.y = y * V.h; q.r *= 0.35; } } g.comecou = true; };
   ganchos.mede.push(() => grupos.forEach((g) => { const b = g.el.getBoundingClientRect(); g.topo = b.top + scrollY; g.h = b.height;
     /* na tela estreita o adesivo não tem por onde desviar: ele apaga enquanto passa atrás de um texto */
-    g.textos = ESTREITO.matches ? [...g.el.querySelectorAll('.g > p, h2, .rodape .mail, .rodape ul')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top - b.top, r.bottom - b.top]; }) : []; }));
+    g.textos = ESTREITO.matches ? [...g.el.querySelectorAll('.g > p, h2, .rodape .mail, .rodape ul')].map((e) => { const f = document.createRange(); f.selectNodeContents(e); /* só onde há letra, não a linha inteira */ const r = (e.matches('p, h2') ? f : e).getBoundingClientRect(); return [r.left, r.right, r.top - b.top, r.bottom - b.top]; }) : []; }));
   addEventListener('click', (e) => { if (calmo || e.target.closest('a,button,dialog') || ocupado(e.clientX - V.w / 2, V.h / 2 - e.clientY)) return;
     const g = grupos.find((s) => s.comecou && e.clientY > s.topo - scrollY && e.clientY < s.topo - scrollY + s.h); if (!g || g.lista.length > LIMITE - 3) return;
     for (let i = 0; i < 3; i++) { const q = novo(g, true); nasce(g, q, e.clientY - g.topo + scrollY + sorte(-20, 20)); q.x = e.clientX + sorte(-20, 20); q.vx = (i - 1) * sorte(160, 300); q.vy = sorte(-420, -260); q.vr = sorte(-2, 2); q.e = 0; } });
@@ -46,7 +46,7 @@ export function criaChuva({ cena, ganchos, V }, ocupado = () => false, depois = 
         }
         q.m.visible = true; q.m.position.set(q.x - V.w / 2, V.h / 2 - topo - q.y, 0); q.m.rotation.z = -q.r; q.m.scale.set(w * (0.6 + 0.4 * q.e), h * (0.6 + 0.4 * q.e), 1);
         /* fora da seção não aparece: some nos últimos pixels das bordas */
-        const perto = g.textos.some(([a, b, c, d]) => q.x > a - w * 0.5 && q.x < b + w * 0.5 && q.y > c - h * 0.5 && q.y < d + h * 0.5) || (g.textos.length && topo + q.y < 84); q.l = calmo ? 1 : q.l + ((perto ? 0.16 : 1) - q.l) * (1 - Math.exp(-7 * dt));
+        const perto = g.textos.some(([a, b, c, d]) => q.x > a - w * 0.5 && q.x < b + w * 0.5 && q.y > c - Math.max(w, h) * 0.5 - 14 && q.y < d + h * 0.5) || (g.textos.length && topo + q.y < 76 && (q.x < 200 || q.x > V.w - 90)); q.l = calmo ? 1 : q.l + ((perto ? 0.2 : 1) - q.l) * (1 - Math.exp(-9 * dt));
         q.U.uA.value = q.l * clamp((q.y + raio) / (raio * 0.8)) * clamp((g.h + raio - q.y) / (raio * 0.8)) * clamp((V.h * 0.75 - topo) / (V.h * 0.25)) * clamp(q.e * 1.6);
       }
     }

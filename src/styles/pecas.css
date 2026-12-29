@@ -193,10 +193,16 @@
     transform var(--dur-fast) var(--ease-light);
 }
 
-.sweep:hover .sweep__mark,
 .sweep:focus-visible .sweep__mark {
   opacity: 1;
   transform: none;
+}
+
+@media (hover: hover) {
+  .sweep:hover .sweep__mark {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Os botões da home: canto de 8px, o cheio em tinta clara. */
@@ -274,9 +280,14 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.product__built-link:hover svg,
 .product__built-link:focus-visible svg {
   transform: translateX(0.18rem);
+}
+
+@media (hover: hover) {
+  .product__built-link:hover svg {
+    transform: translateX(0.18rem);
+  }
 }
 
 /* ------------------------------------------------------- página da ferramenta */
@@ -408,9 +419,11 @@
     background-color var(--dur-fast) var(--ease-light);
 }
 
-.copy__button:hover {
-  color: var(--ink);
-  background: var(--plane);
+@media (hover: hover) {
+  .copy__button:hover {
+    color: var(--ink);
+    background: var(--plane);
+  }
 }
 
 .copy__button svg {

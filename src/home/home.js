@@ -103,7 +103,7 @@ async function monta() {
         fichas.forEach((f, i) => { const d = Math.abs(giro - i), o = dentro ? clamp((0.36 - d) / 0.14) : 0; if (f._o === o) return; f._o = o; f.style.opacity = o; f.style.visibility = o > 0.02 ? 'visible' : 'hidden'; f.style.transform = `translate3d(0,${((i - giro) * 90).toFixed(1)}px,0)`; });
       }
       const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); /* no celular quase tudo passa por baixo do menu: o fundo dele só abre no começo da página e no contato já parado */
-      const veu = !mob ? 1 - claro : fim ? clamp((Y.contato.y - y) / 70) : Math.max(1 - claro, naSala * 0.94, clamp((y - 50) / 130) * 0.94);
+      const veu = !mob ? 1 - claro : fim ? clamp((Math.min(Y.contato.y, H) - y) / 70) : Math.max(1 - claro, naSala * 0.94, clamp((y - 50) / 130) * 0.94);
       if (raiz._ct !== veu) { raiz._ct = veu; raiz.style.setProperty('--veu', veu.toFixed(3)); }
       /* no celular o texto do topo sai antes de passar por baixo do menu */
       if (mob) { const o = clamp(1 - (y - 4) / 40); if (topoTexto._o !== o) { topoTexto._o = o; topoTexto.style.opacity = o; } }
@@ -126,7 +126,7 @@ async function monta() {
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
       if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.11 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
-      else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * 0.9; if (mob) vira(oy); }
+      else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * (mob ? 1 : 0.82); if (!mob) oy += V.h * 0.035; rot.x += 0.34; if (mob) vira(oy); }
       const desce = y - yAntes, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y;
       B.lista.forEach((q, i) => {
         if (mob && !calmo) {
