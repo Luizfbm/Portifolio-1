@@ -20,7 +20,22 @@
   inset: 0 0 -14px;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(color-mix(in srgb, var(--sweep-top) 88%, transparent) 30%, transparent);
+  background: linear-gradient(var(--sweep-top) 52%, transparent);
+}
+
+/* no começo da página o topo deixa passar a luz do projeto; rolou, ele fecha para o texto não embolar com o nome */
+@supports (animation-timeline: scroll()) {
+  .bar::before {
+    animation: bar-fecha linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90px;
+  }
+
+  @keyframes bar-fecha {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 .bar__name {

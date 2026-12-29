@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -126,8 +126,17 @@ function seoPages(): Plugin {
       const template = readFileSync(resolve(outDir, 'index.html'), 'utf8');
       const block = /<!-- seo:[\s\S]*?<!-- \/seo -->/;
       if (!block.test(template)) throw new Error('index.html sem o bloco <!-- seo -->');
+      // cada página aponta o arquivo do outro lado do site, para o navegador adiantar o download (src/lib/adianta.ts)
+      const chunk = (name: string) => {
+        const file = readdirSync(resolve(outDir, 'assets')).find((f) => f.startsWith(`${name}-`) && f.endsWith('.js'));
+        if (!file) throw new Error(`build sem o arquivo ${name}-*.js`);
+        return `/assets/${file}`;
+      };
+      const other = { home: chunk('home'), inner: chunk('interno') };
       for (const page of pages()) {
+        const next = page.path === '/' || page.path === '/en' ? other.inner : other.home;
         const html = template
+          .replace('</head>', `  <meta name="outro-lado" content="${next}" />\n  </head>`)
           .replace(block, head(page))
           .replace(/<html lang="[^"]*"/, `<html lang="${page.locale === 'pt' ? 'pt-BR' : 'en'}"`);
         const target = resolve(outDir, page.file);

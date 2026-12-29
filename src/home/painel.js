@@ -5,6 +5,8 @@ export const lista = (xs, cls = '') => `<ul class="${cls}">${xs.map((x) => `<li>
 export const foto = (src, alt = '', extra = '') => `<div data-gl="imagem" ${extra}><img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`;
 export const abre = (slug) => `data-caso="${slug}" aria-haspopup="dialog"`;
 
+const tela = (s) => { const img = `<img src="${s.src}" alt="${esc(s.alt)}" loading="lazy">`; return s.tira ? `<div class="desliza desliza--tira" tabindex="0">${img}</div>` : `<div class="lupa"><div class="lupa__tela">${img}</div><button class="lupa__botao" type="button" aria-pressed="false" aria-label="${esc(t.ui.caseZoom)}"></button></div>`; };
+
 function folha(c) {
   return `<div class="caso-topo"><span>${esc(c.name)}</span><button class="aperta" data-fecha>${t.ui.close}</button></div>
   <h2>${esc(c.headline)}</h2><p>${esc(c.summary)}</p>
@@ -14,7 +16,7 @@ function folha(c) {
   ${c.video ? `<figure><video src="${c.video.src}" poster="${c.video.poster}" controls muted playsinline preload="none" aria-label="${esc(c.video.label)}"></video><figcaption>${esc(c.video.caption)}</figcaption></figure>` : ''}
   <h3>${t.ui.caseArchitecture}</h3><figure><div class="desliza" tabindex="0"><img src="${c.architecture.src}" alt="${esc(c.architecture.alt)}" loading="lazy"></div><figcaption>${esc(c.architecture.caption)}</figcaption></figure>
   <h3>${t.funciona}</h3><div class="caso-pontos">${c.points.map((p) => `<div><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`).join('')}</div>
-  <h3>${t.telas}</h3>${(c.screens || []).map((s) => `<figure>${s.tira ? '<div class="desliza desliza--tira" tabindex="0">' : ''}<img src="${s.src}" alt="${esc(s.alt)}" loading="lazy">${s.tira ? '</div>' : ''}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}
+  <h3>${t.telas}</h3>${(c.screens || []).map((s) => `<figure>${tela(s)}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}
   ${c.screensNote ? `<p style="margin-top:16px">${esc(c.screensNote)}</p>` : ''}
   <h3>${t.ui.caseCode}</h3>${c.code.map((k) => `<details><summary>${esc(k.file)}</summary><pre><code>${esc(k.code)}</code></pre></details>`).join('')}
   ${c.glossary ? `<h3>${t.ui.caseGlossary}</h3>${c.glossary.map((g) => `<details><summary>${esc(g.term)}</summary><p>${esc(g.body)}</p></details>`).join('')}` : ''}
