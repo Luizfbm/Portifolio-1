@@ -1,5 +1,7 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource/departure-mono/latin-400.css';
+@import '@fontsource-variable/geist-mono/index.css';
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;background:var(--fundo)}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
@@ -131,3 +133,19 @@ h1,h2,.cia{font-family:var(--titulo);font-stretch:125%;font-weight:640;text-tran
 @media(max-width:820px),(max-height:500px){.cargo .feitos ul{margin-top:1.1rem}}
 /* Fixa: as três telas em tamanho legível, para passar com o dedo */
 @media(max-width:599px){.prod .larga{aspect-ratio:auto;margin-inline:calc(var(--m)*-1);padding-inline:var(--m);border-radius:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.prod .larga::-webkit-scrollbar{display:none}.prod .larga img{width:215vw;max-width:none;height:auto;aspect-ratio:1800/940}}
+/* --- teste de fonte e seta --- */
+.seta-mao{position:absolute!important;left:0;top:0;height:auto;overflow:visible;fill:none;stroke:#f1dfb4;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;visibility:hidden}[data-seta=b] .seta-mao{visibility:visible}
+.seta-mao path{stroke-dasharray:1.02;stroke-dashoffset:1.02}[data-seta=b].pronto .seta-mao path{animation:risca 700ms cubic-bezier(.45,.05,.4,1) 2300ms forwards}[data-seta=b].pronto .seta-mao path+path{animation-duration:300ms;animation-delay:2950ms}@keyframes risca{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.seta-mao path{animation:none!important;stroke-dashoffset:0}}
+:root{--pix:'Departure Mono',ui-monospace,monospace}
+:is([data-fonte=a],[data-fonte=b]) :is(.nav,.nav .itens .troca,.cv,.bt,.pecas,.lado .fn,.lado p,.abre-topo p:not(:first-child),.ficha .diz .cor2,.rodape,.escola>div:first-child p,.itens2 a,.trilha){font-family:var(--pix);font-weight:400;letter-spacing:-.02em}
+:is([data-fonte=a],[data-fonte=b]) :is(.nav,.abre-menu,.cv,.bt){text-transform:uppercase}
+:is([data-fonte=a],[data-fonte=b]) :is(.nav,.cv,.bt,.pecas,.lado p,.rodape,.itens2 a,.escola>div:first-child p){font-size:1rem}
+:is([data-fonte=a],[data-fonte=b]) :is(.abre-topo p:not(:first-child),.ficha .diz .cor2){font-size:.95rem;line-height:1.4}
+:is([data-fonte=a],[data-fonte=b]) .abre-topo strong{letter-spacing:-.02em}
+[data-fonte=b]{--texto:'Geist Mono Variable',ui-monospace,monospace}
+[data-fonte=b] body{font-size:.96rem;letter-spacing:-.02em}
+[data-fonte=b] .pauta{--fs:clamp(1.3rem,2.45vw,2.6rem);letter-spacing:-.045em}[data-fonte=b] .pauta.media{--fs:clamp(1rem,1.4vw,1.42rem);letter-spacing:-.03em}
+[data-fonte=b] .abre-topo p:first-child{font-size:1.15rem;line-height:1.3;max-width:17ch}[data-fonte=b] .ficha .diz p:not(.cor2){font-size:clamp(1rem,1.2vw,1.2rem);line-height:1.4}
+[data-fonte=b] :is(.grupos p,.itens2 p){font-size:.98rem}
+.barra-teste{position:fixed;z-index:30;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:#000c;border:1px solid #fff2;font:500 12px/1 system-ui;color:#fff;white-space:nowrap}.barra-teste div{display:flex;align-items:center;gap:4px}.barra-teste b{width:36px;font-weight:500;opacity:.6}.barra-teste button{padding:9px 9px;border-radius:6px}.barra-teste button[aria-pressed=true]{background:#f3c263;color:#111}

@@ -13,6 +13,7 @@ import { CASA, LETRA, SALAS } from './cores.js';
 import { criaChuva } from './chuva.js';
 import { canais } from './contatos.js';
 import { preparaVideos } from './videos.js';
+import { opc, barra } from './teste.js';
 
 const retrato = () => `<figure class="retrato"><div data-gl="imagem"><img src="/assets/home/luiz.webp" alt="${esc(t.retrato)}"></div>${assinatura()}</figure>`;
 // a separação de cor fica só na borda do tambor e no rastro do mouse, quase imperceptível
@@ -27,7 +28,7 @@ const html = () => `
 <a class="pular" href="#conteudo">${esc(t.ui.skip)}</a>
 <nav class="nav g" aria-label="${esc(t.ui.navLabel)}"><a href="#topo">Luiz Filipe Miranda</a><span></span><button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" data-fecha="${t.ui.close}">Menu</button><div class="itens" id="menu"><a href="#experiencia">${t.ui.nav.experiencia}</a><a href="#cases">${t.ui.nav.cases}</a><a href="#stack">${t.ui.nav.stack}</a><a href="#contato">${t.ui.nav.contato}</a><a class="troca" href="${idioma === 'pt' ? '/en' : '/'}" hreflang="${idioma === 'pt' ? 'en' : 'pt-BR'}" lang="${idioma === 'pt' ? 'en' : 'pt-BR'}" aria-label="${esc(t.ui.switchLabel)}">${idioma === 'pt' ? 'EN' : 'PT'}</a></div></nav><div class="trilha" aria-hidden="true"><i></i></div>
 <main class="pagina" id="conteudo">
-<section class="abertura" id="topo"><div class="g abre-topo"><p>${esc(t.cargo(pessoa.city))}</p>${site.heroProof.metrics.map((m) => `<p><strong>${esc(m.value)}</strong>${esc(m.label)}</p>`).join('')}</div>
+<section class="abertura" id="topo"><svg class="seta-mao" viewBox="0 0 120 100" aria-hidden="true"><path pathLength="1" d="M6 92C30 96 58 86 60 66C62 50 42 46 40 60C38 76 72 70 104 16"/><path pathLength="1" d="M78 20C88 19 97 17 106 12C107 22 108 32 111 43"/></svg><div class="g abre-topo"><p>${esc(t.cargo(pessoa.city))}</p>${site.heroProof.metrics.map((m) => `<p><strong>${esc(m.value)}</strong>${esc(m.label)}</p>`).join('')}</div>
  <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><a class="cv" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
 <section class="quem g" id="quem">${retrato()}<div class="fala"><p class="pauta" data-rolo>${esc(frases[0])}</p><p class="pauta apagado" data-rolo>${esc(frases[1])} ${t.trajetoria}</p></div></section>
 <section class="exp" id="experiencia"><h2 data-gl="texto">${t.ui.sections.experiencia.title}</h2>${site.roles.map((r, i) => `<article class="cargo g" data-forma="${['servidor', 'celular', 'banco'][i]}"><div class="lado"><h3 class="cia">${esc(r.company.replace(' (Sistemas Online)', ''))}</h3><p class="fn">${esc(r.title)}</p><p>${esc(r.period)}</p></div><div class="feitos"><p class="pauta media apagado" data-rolo>${esc(r.summary)}</p><ul>${r.bullets.map((b) => `<li class="pauta media" data-rolo>${esc(b)}</li>`).join('')}</ul>${lista(r.stack, 'pecas')}</div></article>`).join('')}</section>
@@ -49,7 +50,7 @@ async function monta() {
   const cor = LETRA, casa = CASA;
   document.body.insertAdjacentHTML('afterbegin', html());
   const n = criarNucleo({ fundo: '#0d0e10', tinta: '#ecebe6', raio: 0.58, aberra: 0.12, aberraTexto: 0, aberraRastro: 0.22, escuro: 0.35, cinza: 0.85, canto: 0, onda: 0.22, dobra: 0.24, dobraTexto: 0.08, alfa: true, grade: { linha: (V) => V.h / 3, topo: (V) => V.h / 3, forca: 0.05, cruz: 0.2, puxa: 9, dobra: 0.03 } });
-  const { est, V, cena, renderer } = n, $ = (s) => document.querySelector(s), tambor = $('.tambor'), fichas = [...document.querySelectorAll('.ficha')], tunel = $('.tunel'), contato = $('.contato'), marca = $('.trilha i'), tit = tunel.querySelector('h2'), exp = $('.exp'), cargos = [...document.querySelectorAll('.cargo')], escolas = $('.escolas'), lados = [...document.querySelectorAll('.cargo .lado')], topoTexto = $('.abre-topo');
+  const { est, V, cena, renderer } = n, $ = (s) => document.querySelector(s), tambor = $('.tambor'), fichas = [...document.querySelectorAll('.ficha')], tunel = $('.tunel'), contato = $('.contato'), marca = $('.trilha i'), tit = tunel.querySelector('h2'), exp = $('.exp'), cargos = [...document.querySelectorAll('.cargo')], escolas = $('.escolas'), lados = [...document.querySelectorAll('.cargo .lado')], topoTexto = $('.abre-topo'), setaMao = $('.seta-mao');
   let H = 1, Y = {}; n.ganchos.mede.push(() => { const y = (e) => { const b = e.getBoundingClientRect(); return { y: b.top + scrollY, h: b.height }; }; H = document.documentElement.scrollHeight - V.h; Y = { contato: y(contato), exp: y(exp), cargos: cargos.map(y), escolas: y(escolas), prod: y($('.prod')) };
     /* a letra mora no vão entre o texto de cima e o título, em qualquer tela */
     const vao = (s) => { const a = $(`${s} > .g`).lastElementChild.getBoundingClientRect().bottom, c = $(`${s} .abre-pe`).getBoundingClientRect().top, o = $(s).getBoundingClientRect().top; return { meio: (a + c) / 2 - o, alto: c - a }; }; Y.vaos = [vao('.abertura'), vao('.contato')]; });
@@ -64,7 +65,7 @@ async function monta() {
     cena.add(new THREE.HemisphereLight(cor.ceu, cor.chao, 0.85)); const sol = new THREE.DirectionalLight('#ffffff', 1.9); sol.position.set(-0.6, 0.9, 0.9); cena.add(sol);
     const contra = new THREE.DirectionalLight(cor.realce, 1.1); contra.position.set(0.8, -0.2, -0.4); cena.add(contra); const luz = new THREE.PointLight(cor.realce, 0, 0, 0); cena.add(luz);
     const fundo = criaFundo(cena, casa), videos = preparaVideos(casos);
-    const formas = Object.fromEntries(['chaves', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)])); formas.chaves = formas.chaves.filter((p) => !p[3]);
+    const formas = Object.fromEntries(['chaves', 'seta', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)])); formas.chaves = formas.chaves.filter((p) => !p[3]);
     const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
     B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); });
     const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
@@ -88,7 +89,8 @@ async function monta() {
       /* nome */
       const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + lado * g * V.h * 0.95;
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
-      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
+      let larg = 0;
+      if (nome.visible) { larg = ola ? Math.min(V.w * (mob ? (opc.seta === '0' ? 0.68 : 0.78) : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -115,15 +117,17 @@ async function monta() {
 
       /* blocos: chaves em volta do nome, uma forma por emprego, engrenagens do tambor, poeira do túnel */
       let m = 'solto', k = -1; const meio = y + V.h * (mob ? 0.82 : 0.5); /* no celular a forma já chega montada, em vez de se montar em cima do texto */
-      if (nome.visible && b < 0.6) m = 'chaves'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
+      if (nome.visible && b < 0.6) m = opc.seta === '0' ? 'chaves' : opc.seta === 'a' && !fim ? 'seta' : 'solto'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
         Y.cargos.forEach((c, i) => { const antes = Y.cargos[i - 1]; if (y >= Math.min(c.y + 118 - V.h * 0.45, Math.max(c.y - V.h * 0.82, antes ? antes.y + 250 : -1e9))) k = i; }); const u = Y.cargos.at(-1); if (y > u.y + u.h) k = -1; }
         else k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
       if (m !== modo) { modo = m; desde = t; }
       const F = formas[m], cel = mob ? Math.min(V.w * 0.225, 106) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
       if (m === 'chaves') { esc = V.h * (mob ? 0.0085 : 0.0175); ox = 0; oy = ny; rot.set(calmo ? 0 : -p.sy / V.h * 0.22, calmo ? 0 : p.sx / V.w * 0.3, 0); }
+      else if (m === 'seta') { esc = mob ? 3.6 : clamp(V.h * 0.0085, 5, 10); ox = mob ? -larg * 0.38 : -larg / 2 - esc * 7.5; oy = mob ? ny - larg * 0.11 - 6 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? -0.3 : -0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
       else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * 0.9; if (mob) vira(oy); }
+      if (opc.seta === 'b' && !fim) { const w = mob ? 62 : clamp(V.h * 0.14, 90, 150), o = clamp(1 - b * 3); setaMao.style.width = `${w}px`; setaMao.style.opacity = o; setaMao.style.transform = `translate3d(${(V.w / 2 - larg * (mob ? 0.47 : 0.5) - w * 0.5).toFixed(1)}px,${(V.h / 2 - ny + larg * (mob ? 0.13 : 0.1) + y).toFixed(1)}px,0)`; }
       const meiaChave = V.w / 2 / esc * (mob ? 0.82 : 0.76);
       const desce = y - yAntes, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y;
       B.lista.forEach((q, i) => {
@@ -147,7 +151,7 @@ async function monta() {
     });
   }
   n.ganchos.quadro.push(({ y }) => (marca.style.transform = `translate3d(0,${(clamp(y / H) * 130).toFixed(1)}px,0)`));
-  await n.liga(); ligaAssinatura(); return n;
+  barra(() => n.mede()); await n.liga(); ligaAssinatura(); return n;
 }
 
 /** Menu de tela cheia no celular. Escape, um link ou o próprio botão fecham. */

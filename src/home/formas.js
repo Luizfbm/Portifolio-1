@@ -1,5 +1,7 @@
 /* Os mesmos blocos se rearrumam em cada forma. '#' = tinta, 'o' = cor. */
 export const MAPAS = {
+  /* aponta para cima e para a direita, na direção da letra */
+  seta: ['...oooooooo', '...oooooooo', '.......oooo', '......ooooo', '.....ooo.oo', '....ooo..oo', '...ooo...oo', '..ooo....oo', '.ooo.......', 'ooo........', 'oo.........'],
   chaves: ['...##.....##...', '..##.......##..', '..##.......##..', '..##...o...##..', '..##...o...##..', '.##...ooo...##.', '##....ooo....##', '.##...ooo...##.', '..##...o...##..', '..##...o...##..', '..##.......##..', '..##.......##..', '...##.....##...'],
   engrenagem: ['.....###.....', '..#..###..#..', '.###########.', '..#########..', '..###ooo###..', '####ooooo####', '####ooooo####', '####ooooo####', '..###ooo###..', '..#########..', '.###########.', '..#..###..#..', '.....###.....'],
   servidor: ['#############', '#oo.......###', '#############', '.............', '#############', '#o........###', '#############', '.............', '#############', '#ooo......###', '#############'],
@@ -9,7 +11,7 @@ export const MAPAS = {
   capelo: ['.......#.......', '.....#####.....', '...#########...', '.#############.', '###############', '.#############.', '...#########o..', '...o#####oo.o..', '...ooo#oooo.o..', '...oooooooo.o..', '.....oooo...o..', '...........ooo.'],
   carta: ['###############', '##...........##', '#.##.......##.#', '#...##...##...#', '#.....###.....#', '#......o......#', '#.....ooo.....#', '#......o......#', '#.............#', '###############']
 };
-const FUNDO = { chaves: 4, engrenagem: 3, servidor: 6, celular: 2, banco: 1, cursor: 3, capelo: 3, carta: 2 };
+const FUNDO = { seta: 3, chaves: 4, engrenagem: 3, servidor: 6, celular: 2, banco: 1, cursor: 3, capelo: 3, carta: 2 };
 export function pontos(nome) {
   const m = MAPAS[nome], h = m.length, w = m[0].length, p = [];
   if (nome === 'banco') { for (let y = 0; y < 13; y++) { if (y === 4 || y === 8) continue; for (let a = 0; a < 26; a++) { const t = (a / 26) * 6.283; p.push([Math.cos(t) * 4.6, 6 - y, Math.sin(t) * 4.6, y === 3 || y === 7 ? 1 : 0]); } if (y === 0) for (let r = 0; r < 4; r++) for (let a = 0; a < 1 + r * 6; a++) { const t = (a / (1 + r * 6)) * 6.283; p.push([Math.cos(t) * r, 6, Math.sin(t) * r, 0]); } } return p; }
