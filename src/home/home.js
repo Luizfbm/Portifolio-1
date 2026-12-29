@@ -64,7 +64,7 @@ async function monta() {
     cena.add(new THREE.HemisphereLight(cor.ceu, cor.chao, 0.85)); const sol = new THREE.DirectionalLight('#ffffff', 1.9); sol.position.set(-0.6, 0.9, 0.9); cena.add(sol);
     const contra = new THREE.DirectionalLight(cor.realce, 1.1); contra.position.set(0.8, -0.2, -0.4); cena.add(contra); const luz = new THREE.PointLight(cor.realce, 0, 0, 0); cena.add(luz);
     const fundo = criaFundo(cena, casa), videos = preparaVideos(casos);
-    const formas = Object.fromEntries(['chaves', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)])); formas.chaves = formas.chaves.filter((p) => !p[3]);
+    const formas = Object.fromEntries(['seta', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)]));
     const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
     B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); });
     const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
@@ -88,7 +88,8 @@ async function monta() {
       /* nome */
       const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + lado * g * V.h * 0.95;
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
-      if (nome.visible) { const larg = ola ? Math.min(V.w * (mob ? 0.68 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.62 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
+      let larg = 0;
+      if (nome.visible) { larg = ola ? Math.min(V.w * (mob ? 0.78 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.74 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -113,29 +114,28 @@ async function monta() {
         if (mob) { const e = V.h / 2 / Math.tan(n.camera.fov * Math.PI / 360), k = e / Math.max(1, e - z), r = tit.getBoundingClientRect(); q.m.material.opacity *= lerp(1, 0.1 + 0.9 * clamp((Math.abs(q.m.position.y * k - (V.h / 2 - r.top - r.height / 2)) - r.height / 2 - 29 * k) / 40), ot); } }); }
       if (tit._o !== ot) { tit._o = ot; tit.style.opacity = ot; tit.style.transform = `scale(${lerp(0.9, 1, ot)})`; }
 
-      /* blocos: chaves em volta do nome, uma forma por emprego, engrenagens do tambor, poeira do túnel */
+      /* blocos: a seta que aponta para o hello world, uma forma por emprego, engrenagens do tambor, poeira do túnel */
       let m = 'solto', k = -1; const meio = y + V.h * (mob ? 0.82 : 0.5); /* no celular a forma já chega montada, em vez de se montar em cima do texto */
-      if (nome.visible && b < 0.6) m = 'chaves'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
+      if (nome.visible && b < 0.6) m = fim ? 'solto' : 'seta'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
         Y.cargos.forEach((c, i) => { const antes = Y.cargos[i - 1]; if (y >= Math.min(c.y + 118 - V.h * 0.45, Math.max(c.y - V.h * 0.82, antes ? antes.y + 250 : -1e9))) k = i; }); const u = Y.cargos.at(-1); if (y > u.y + u.h) k = -1; }
         else k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
       if (m !== modo) { modo = m; desde = t; }
       const F = formas[m], cel = mob ? Math.min(V.w * 0.225, 106) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
-      if (m === 'chaves') { esc = V.h * (mob ? 0.0085 : 0.0175); ox = 0; oy = ny; rot.set(calmo ? 0 : -p.sy / V.h * 0.22, calmo ? 0 : p.sx / V.w * 0.3, 0); }
+      if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.11 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
       else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * 0.9; if (mob) vira(oy); }
-      const meiaChave = V.w / 2 / esc * (mob ? 0.82 : 0.76);
       const desce = y - yAntes, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y;
       B.lista.forEach((q, i) => {
         if (mob && !calmo) {
           /* a forma anda junto com a página, sem ficar para trás, e troca de lugar encolhida, sem atravessar o texto */
           if (q.dono === 'forma') q.y += desce;
-          const dono = m === 'chaves' ? 'chaves' : naMao ? 'forma' : m, lugar = naMao ? m : dono;
+          const dono = naMao ? 'forma' : m, lugar = naMao ? m : dono;
           if (q.lugar !== lugar && (naMao || q.dono === 'forma')) { q.ts = 0; q.tx = q.x; q.ty = q.y; q.tz = q.z; if (q.s > 0.6 && Math.abs(q.y) < V.h * 0.55) return; q.s = 0; q.chega = naMao; }
           q.lugar = lugar; q.dono = dono;
         }
         if (!calmo && t - desde < q.atraso * 0.3) return;
-        if (F) { const f = F[i]; if (!f) { q.ts = 0; return; } v3.set(f[0], f[1], f[2]); if (m === 'chaves') v3.x += Math.sign(f[0]) * (meiaChave - 5); const lx = m === 'chaves' ? Math.sign(f[0]) * (meiaChave - 5) : 0; if (lx) { v3.x -= lx; v3.applyEuler(rot); v3.x += lx; } else v3.applyEuler(rot); q.tx = ox + v3.x * esc; q.ty = oy + v3.y * esc; q.tz = 60 + v3.z * esc; q.ts = lista && m !== 'chaves' ? 0 : esc; q.tc = f[3]; if (q.chega) { q.chega = false; q.x = q.tx + (q.atraso - 0.5) * 60; q.y = q.ty + 30 * q.atraso; q.z = q.tz - 60; q.vx = q.vy = q.vz = 0; q.c = q.tc; } }
+        if (F) { const f = F[i]; if (!f) { q.ts = 0; return; } v3.set(f[0], f[1], f[2]); v3.applyEuler(rot); q.tx = ox + v3.x * esc; q.ty = oy + v3.y * esc; q.tz = 60 + v3.z * esc; q.ts = lista && m !== 'seta' ? 0 : esc; q.tc = f[3]; if (q.chega) { q.chega = false; q.x = q.tx + (q.atraso - 0.5) * 60; q.y = q.ty + 30 * q.atraso; q.z = q.tz - 60; q.vx = q.vy = q.vz = 0; q.c = q.tc; } }
         else if (m === 'tambor') { const L = i % 2 ? 1 : -1, j = i >> 1, fila = j % 2, a = ((j >> 1) / 34) * 1.7 - 0.85, an = ((a + giro * PASSO + 8.5) % 1.7) - 0.85; if (j >= 68) { q.ts = 0; return; } q.tx = mob ? L * (V.w / 2 - 3) : L * (tm / 2 + 34 + fila * 19); q.ty = sobe + Math.sin(an) * R + R * 0.058; q.tz = R * (1 - Math.cos(an)) - R * 0.075; q.ts = mob ? (fila ? 0 : 11) : 17; q.tc = (j >> 1) % 7 === 0 ? 1 : 0; if (Math.abs(q.ty - q.y) > R * 0.9) { q.y = q.ty; q.z = q.tz; q.vy = q.vz = 0; } }
         else if (m === 'tunel') { const d = rnd[i], z = ((d.z + corre) % 4200) - 3300; q.tx = Math.cos(d.a) * d.r * 1.3; q.ty = Math.sin(d.a) * d.r; q.tz = z; q.ts = d.t * clamp((z + 3300) / 900); q.tc = i % 9 === 0 ? 1 : 0; if (Math.abs(z - q.z) > 1500) { q.x = q.tx; q.y = q.ty; q.z = z; q.vx = q.vy = q.vz = 0; q.s = 0; } }
         else q.ts = 0;

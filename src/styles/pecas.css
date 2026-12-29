@@ -537,3 +537,33 @@
     animation: none;
   }
 }
+
+/* A pixelada da home, nos mesmos papéis: menu, botões, links de ação, rótulos e tecnologias. */
+.bar,
+.bar__nav .locale,
+.button,
+.chips,
+.meta,
+.case__back,
+.case__links,
+.readings dt,
+.product__status,
+.product__built-link {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.bar,
+.bar__toggle,
+.button {
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+/* a pixelada perde o desenho abaixo disso */
+.meta,
+.chips,
+.readings dt {
+  font-size: 0.9rem;
+}
