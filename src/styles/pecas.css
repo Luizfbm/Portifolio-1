@@ -198,6 +198,15 @@
   color: var(--ink);
 }
 
+.sweep__icon {
+  align-self: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.35rem;
+  fill: currentColor;
+}
+
 .sweep__mark {
   width: 0.52em;
   height: 0.52em;

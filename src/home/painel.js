@@ -1,4 +1,5 @@
 import { casos, fixaCaso, esc, t, caminho } from './dados.js';
+import { GITHUB, iconeDoLink } from '../lib/icones.ts';
 export const todos = [fixaCaso, ...casos];
 export const imagem = (c, i = 0) => c.screens?.[i]?.src;
 export const lista = (xs, cls = '') => `<ul class="${cls}">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -7,8 +8,11 @@ export const abre = (slug) => `data-caso="${slug}" aria-haspopup="dialog"`;
 
 const tela = (s) => { const img = `<img src="${s.src}" alt="${esc(s.alt)}" loading="lazy">`; return s.tira ? `<div class="desliza desliza--tira" tabindex="0">${img}</div>` : `<div class="lupa"><div class="lupa__tela">${img}</div><button class="lupa__botao" type="button" aria-pressed="false" aria-label="${esc(t.ui.caseZoom)}"></button></div>`; };
 
+/* site do projeto e repositório no topo da janela, sempre à mão. O site vem primeiro */
+const atalhos = (c) => [...c.links].sort((a, b) => (iconeDoLink(a.href) === GITHUB) - (iconeDoLink(b.href) === GITHUB)).map((l) => { const i = iconeDoLink(l.href), nome = `${i === GITHUB ? t.ui.caseOnGitHub : t.ui.caseOnSite}: ${c.name}`; return `<a class="atalho aperta" href="${l.href}" target="_blank" rel="noopener" aria-label="${esc(nome)}" title="${esc(i === GITHUB ? 'GitHub' : l.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg></a>`; }).join('');
+
 function folha(c) {
-  return `<div class="caso-topo"><span>${esc(c.name)}</span><button class="aperta" data-fecha>${t.ui.close}</button></div>
+  return `<div class="caso-topo"><span>${esc(c.name)}</span>${atalhos(c)}<button class="aperta" data-fecha>${t.ui.close}</button></div>
   <h2>${esc(c.headline)}</h2><p>${esc(c.summary)}</p>
   <dl class="caso-leituras">${c.readings.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>
   <p>${esc(c.story)}</p>${c.challenge ? `<p style="margin-top:16px">${esc(c.challenge.body)}</p>` : ''}
