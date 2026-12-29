@@ -25,7 +25,7 @@ export function LocaleSwitch() {
 
   return (
     <Link
-      className="locale"
+      className="locale varre varre--nav"
       to={to}
       onClick={onClick}
       hrefLang={locale === 'pt' ? 'en' : 'pt-BR'}

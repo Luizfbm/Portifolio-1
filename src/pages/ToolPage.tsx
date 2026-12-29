@@ -47,7 +47,7 @@ export default function ToolPage() {
                   />
                 </svg>
               </span>
-              {t.back}
+              <span className="varre varre--nav">{t.back}</span>
             </Link>
             <p className="case__context meta">{tool.kind}</p>
             <h1 className="case__title">{tool.name}</h1>
@@ -124,7 +124,7 @@ export default function ToolPage() {
             <nav className="case__next" aria-label={t.nextLabel}>
               <Link to={localePath(locale, `/toolbox/${next.slug}`)}>
                 <span className="meta">{t.next}</span>
-                <span className="case__next-name">{next.name}</span>
+                <span className="case__next-name varre varre--nav">{next.name}</span>
               </Link>
             </nav>
           ) : (

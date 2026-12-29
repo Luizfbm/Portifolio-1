@@ -9,8 +9,7 @@ type SweepLinkProps = {
 };
 
 /**
- * O sublinhado varre de um lado ao outro como uma luz passando pela palavra.
- * Usado só no hero e no contato — se todo link fizesse isso, não seria nada.
+ * O sublinhado varre de um lado ao outro como uma luz passando pela palavra (styles/varre.css).
  */
 export function SweepLink({ href, children, external, className, ariaLabel }: SweepLinkProps) {
   return (
@@ -20,7 +19,7 @@ export function SweepLink({ href, children, external, className, ariaLabel }: Sw
       aria-label={ariaLabel}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : null)}
     >
-      <span className="sweep__text">{children}</span>
+      <span className="varre">{children}</span>
       {external ? (
         <svg className="sweep__mark" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
           <path

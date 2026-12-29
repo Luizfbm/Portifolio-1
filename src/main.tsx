@@ -1,3 +1,7 @@
+import { ligaVarre } from './lib/varre';
+
+ligaVarre();
+
 /* A home é uma cena própria, sem React; as páginas de dentro seguem no app. Cada visita baixa só o seu lado. */
 const naHome = /^\/(en\/?)?$/.test(location.pathname);
 
