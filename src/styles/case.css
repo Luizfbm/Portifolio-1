@@ -491,12 +491,8 @@
     display: none;
   }
 
-  .desliza img {
-    width: 820px;
-    max-width: none;
-  }
-
   .desliza--tira img {
+    max-width: none;
     width: 215vw;
     aspect-ratio: 1800 / 940;
     object-fit: cover;

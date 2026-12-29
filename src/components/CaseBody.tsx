@@ -1,5 +1,7 @@
 import type { CaseStudy } from '../data/cases';
 import { useUi } from '../data/ui';
+import { CELULAR, desenhos } from '../lib/arquitetura';
+import { useLocale } from '../lib/locale';
 import { CaseVideo } from './CaseVideo';
 import { CodeViewer } from './CodeViewer';
 
@@ -9,6 +11,7 @@ import { CodeViewer } from './CodeViewer';
  */
 export function CaseBody({ study, withScreens = true }: { study: CaseStudy; withScreens?: boolean }) {
   const t = useUi();
+  const { largo, celular } = desenhos(study.slug, useLocale());
 
   return (
     <>
@@ -43,9 +46,15 @@ export function CaseBody({ study, withScreens = true }: { study: CaseStudy; with
       <section className="case__block" aria-labelledby="arquitetura-title">
         <h2 id="arquitetura-title">{t.caseArchitecture}</h2>
         <figure className="diagram">
-          <div className="desliza" tabIndex={0}>
-            <img src={study.architecture.src} alt={study.architecture.alt} loading="lazy" />
-          </div>
+          <picture className="desenho">
+            <source media={CELULAR} srcSet={celular.src} width={celular.w} height={celular.h} />
+            <img src={largo.src} width={largo.w} height={largo.h} alt={study.architecture.alt} loading="lazy" />
+          </picture>
+          <ol className="passos">
+            {study.architecture.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
           <figcaption>{study.architecture.caption}</figcaption>
         </figure>
       </section>

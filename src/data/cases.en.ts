@@ -10,7 +10,7 @@ export type CaseText = Pick<CaseStudy, 'context' | 'headline' | 'summary' | 'rea
   challenge?: { short: string; body: string };
   screensNote?: string;
   video?: { label: string; caption: string };
-  architecture: { alt: string; caption: string };
+  architecture: { alt: string; caption: string; steps: string[] };
   repoLabel: string;
 };
 
@@ -81,9 +81,17 @@ export const casesEn: Record<string, CaseText> = {
       }
     ],
     architecture: {
-      alt: 'Fixa diagram with the iPhone PWA and Claude as clients, the Hono server with the API, generation, sync and MCP, data in SQLite and Cloudflare R2, the LLM through OpenRouter and the shared domain module.',
+      alt: 'Fixa architecture in four groups: who talks to the server (iPhone app, IndexedDB and Claude), the Hono server (API, generation, sync and MCP), AI and data (OpenRouter, SQLite and Google Drive) and the study engine, which runs on both sides.',
       caption:
-        'The PWA studies on the device, with IndexedDB, and talks to the server through a cursor-based sync. The server is a single Hono process: the API with Google or GitHub sign-in, a worker that sends each source to the LLM, the sync and the MCP endpoint for Claude. SQLite keeps the official copy, R2 keeps the originals, and the study engine is the same module on both sides.'
+        'With no connection, studying goes on from IndexedDB on the device, and the sync catches up later. The study engine is the same module on both sides.',
+      steps: [
+        'The app uploads the photo, PDF, drawing or code.',
+        'The API keeps the original in R2 and hands the source to generation.',
+        'The LLM proposes the items without storing or training on the material.',
+        'Whatever passes validation goes to SQLite and waits in the queue.',
+        'The sync picks up only what changed since last time.',
+        'The iPhone gets the items, I approve them and study even offline.'
+      ]
     },
     points: [
       {
@@ -153,9 +161,17 @@ export const casesEn: Record<string, CaseText> = {
       }
     ],
     architecture: {
-      alt: 'Chrono Crash architecture diagram with React Vite, Kong, Keycloak, Game Service, Wallet Service, RabbitMQ, PostgreSQL and observability.',
+      alt: 'Chrono Crash architecture in five groups: browser, entry with Kong and Keycloak, Game and Wallet services connected through RabbitMQ, one PostgreSQL database per service, and observability with OpenTelemetry, Jaeger, Prometheus and Grafana.',
       caption:
-        'React/Vite goes through Kong. The gateway routes REST and Socket.IO to the Game Service, Keycloak issues JWTs, Game and Wallet validate them via JWKS, RabbitMQ carries the financial commands and Prometheus, Grafana, Jaeger and OpenTelemetry make the operation visible.'
+        'Game and Wallet never call each other directly: money only moves through the queue. If the same message arrives twice, the wallet recognizes it and does not charge again.',
+      steps: [
+        'The player bets, and the request reaches Kong.',
+        'Kong checks the rate limit and forwards it to Game.',
+        'Game saves the bet and the debit command together.',
+        'The command goes into the RabbitMQ queue.',
+        'Wallet takes the command off the queue.',
+        'The balance is charged, and the command is marked as handled.'
+      ]
     },
     points: [
       {
@@ -217,9 +233,17 @@ export const casesEn: Record<string, CaseText> = {
       }
     ],
     architecture: {
-      alt: 'IAeJovem architecture diagram with actors, RBAC middleware, dashboards, API routes, Abacus AI and a Prisma PostgreSQL data layer.',
+      alt: 'IAeJovem architecture in five groups: student, teacher and admin, login with middleware, one Next.js dashboard per role, the API Routes and, at the end, Abacus.AI and PostgreSQL with Prisma.',
       caption:
-        "Middleware opens routes by role, dashboards call API Routes, Ayla talks through Abacus.AI and the emotional analysis stays separate from the private text."
+        "The external AI only talks. The score comes from a calculation on the server itself, and the student's text stays out of the other dashboards.",
+      steps: [
+        'The student signs in.',
+        'The middleware checks the role and opens only that dashboard.',
+        'Each message goes to the chat route.',
+        "Abacus.AI writes Ayla's reply, which streams in.",
+        'When the chat ends, another route works out the score.',
+        'Score and points go to the database, with an alert if the score is low.'
+      ]
     },
     points: [
       {
@@ -269,9 +293,17 @@ export const casesEn: Record<string, CaseText> = {
       }
     ],
     architecture: {
-      alt: 'Case Flow architecture diagram with users, Next.js frontend, serverless API Routes, Abacus.AI NLP, Prisma ORM, NextAuth and PostgreSQL.',
+      alt: 'Case Flow architecture in five groups: the company team, NextAuth login, the chatbot, kanban and knowledge screens, the API Routes and, at the end, Abacus.AI and PostgreSQL with Prisma.',
       caption:
-        'The UI sends messages and actions to serverless API Routes. External NLP interprets the request and Prisma stores tickets, users and comments in PostgreSQL.'
+        'The AI only reads the chat and suggests the fields. The API creates and stores the ticket, in the same database behind the board and the articles.',
+      steps: [
+        'Someone explains the problem to the chatbot.',
+        'The chat goes to the route that creates the ticket.',
+        'Abacus.AI suggests title, category and priority.',
+        'The API saves the ticket and its first comment.',
+        'The tickets route reads the database.',
+        'The ticket shows up on the Kanban for the team.'
+      ]
     },
     points: [
       {
@@ -325,9 +357,17 @@ export const casesEn: Record<string, CaseText> = {
       }
     ],
     architecture: {
-      alt: 'Dev-roast architecture diagram with Client, Next.js App Router, tRPC Router, Gemini and PostgreSQL.',
+      alt: 'Dev-roast architecture in three groups: browser with editor, result and shared link, the Next.js 16 server with tRPC, Server Components and preview image, and at the end Gemini and PostgreSQL with Drizzle.',
       caption:
-        'Server-first flow: pages and Server Components prepare data through tRPC, mutations go through an API Route, the analysis uses Gemini and results are stored in PostgreSQL with Drizzle ORM.'
+        'Only sending the code goes over HTTP. To read, Server Components call the same router straight on the server.',
+      steps: [
+        'The editor sends the code, the language and the tone.',
+        'roast.create builds the request for Gemini.',
+        'Gemini returns the score, the critique and the fix.',
+        'The roast and each finding are saved together.',
+        'Server Components read the database through tRPC.',
+        'The result page reaches the browser ready.'
+      ]
     },
     points: [
       {
@@ -444,9 +484,17 @@ export const casesEn: Record<string, CaseText> = {
       }
     ],
     architecture: {
-      alt: 'Lunar Landing Site Navigator diagram with the React and Three.js interface, the FastAPI API, the visibility engine and NASA data.',
+      alt: 'Lunar Landing Site Navigator architecture in five groups: browser, entry with Cloudflare Tunnel and Caddy, FastAPI with queue and assistant, the Python engine and open data from SPICE, the IAU and LOLA.',
       caption:
-        "The interface sends the Query to the API through the OpenAPI contract. The engine gets the Sun's and the Earth's positions from SPICE every 15 minutes, builds the Horizon mask with 720 rays over the LOLA DEMs and compares the two. Queue, cache and the assistant sit at the edge of the API."
+        'The assistant computes nothing: the LLM only picks which operation of the API to read. When the queue is full, the API says it is busy instead of hanging.',
+      steps: [
+        'The screen sends the spot on the Moon and the period.',
+        'The tunnel takes the request with no open port on the VPS.',
+        'Caddy serves the site and forwards the query to the API.',
+        'The API checks the cache and, on a miss, joins the queue.',
+        "The engine crosses the Sun's and the Earth's positions with the local horizon.",
+        'Back comes when each one rises, sets and behind which terrain.'
+      ]
     },
     points: [
       {
