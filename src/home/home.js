@@ -18,7 +18,7 @@ const retrato = () => `<figure class="retrato"><div data-gl="imagem"><img src="/
 // a separação de cor fica só na borda do tambor e no rastro do mouse, quase imperceptível
 const FRAG_TAMBOR = TAMBOR_F.replace('* 0.026 * b', '* 0.003 * b').replace('0.016 * b', '0.002 * b').replace('uVel * 0.0003', 'uVel * 0.00006').replace('d * m * 0.035', 'd * m * 0.01').replace('smoothstep(0.34, 0.95, abs(vA))', 'smoothstep(0.26, 0.72, abs(vA))').replace('smoothstep(0.35, 1.15, abs(vA))', 'smoothstep(0.26, 0.8, abs(vA))')
   /* o three não converte a cor de vídeo em shader próprio: sem isto o preto vira cinza */
-  .replace('uniform float uVel,', 'uniform float uVideo, uVel,').replace('c /= w;', 'c /= w; if (uVideo > 0.5) c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));');
+  .replace('uniform float uVel,', 'uniform float uVideo, uEntra, uVel,').replace('c /= w;', 'c /= w; if (uVideo > 0.5) c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));').replace('vec4(c, 1.0)', 'vec4(c, uEntra)');
 const VERT_TAMBOR = TAMBOR_V.replace('uR * 0.09', 'uR * 0.058').replace('uR * 0.12', 'uR * 0.075').replace('uniform float uGiro', 'uniform float uSobe, uGiro').replace('sin(a) * uR', 'uSobe + sin(a) * uR');
 const PASSO = 0.62; // ângulo entre um projeto e o próximo
 
@@ -67,7 +67,7 @@ async function monta() {
     const formas = Object.fromEntries(['seta', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)]));
     const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
     B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); });
-    const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
+    const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uEntra: { value: 1 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
     const raiz = document.documentElement; let yAntes = scrollY, carregou = false, corre = 0, pulo = null, perto = false, modo = '', desde = -9;
     const tun = new THREE.Group(); cena.add(tun); tun.visible = false;
     const placas = site.stackGroups.flatMap((g) => g.items).map((s, i, a) => { const { t, r } = placa(s), m = new THREE.Mesh(new THREE.PlaneGeometry(r * 58, 58), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = 4; tun.add(m); return { m, a: i * 2.399, r: 300 + (i % 4) * 60, z: i * (4800 / a.length) }; });
@@ -86,10 +86,10 @@ async function monta() {
       luz.position.set(p.sx, p.sy, 260); luz.intensity = amortece(luz.intensity, ativo ? 1.1 : 0, 5, dt);
       let naSala = 0, tom = casa;
       /* nome */
-      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + lado * g * V.h * 0.95;
+      const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + (mob ? (fim ? -b * V.h : y) : lado * g * V.h * 0.95); /* no celular a letra sobe junto com a página, sem encostar no título */
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
       let larg = 0;
-      if (nome.visible) { larg = ola ? Math.min(V.w * (mob ? 0.78 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.74 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (1 + g * 0.2), tomba: -lado * g * 0.9, ativo }); }
+      if (nome.visible) { larg = ola ? Math.min(V.w * (mob ? 0.78 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.74 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (mob ? 1 : 1 + g * 0.2), tomba: -lado * g * (mob ? 0.35 : 0.9), ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -98,18 +98,20 @@ async function monta() {
       const patamar = (q) => { const i = Math.floor(q), f = q - i; return i + suave(clamp((f - 0.22) / 0.56)); }, giro = topo > 0 ? -(topo / V.h) * 1.7 : resto < V.h ? casos.length - 1 + (V.h - resto) / V.h * 1.7 : patamar(pt * (casos.length - 1));
       if (!lista) {
         if (topo < V.h * 2.5 && !carregou) { carregou = true; paineis.forEach((q) => carrega.load(imagem(casos[q.i]), (tx) => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; q.U.uMapa.value = tx; })); }
-        paineis.forEach((q) => { const a = (giro - q.i) * PASSO; q.m.visible = dentro && Math.abs(a) < 0.95 && !!q.U.uMapa.value; videos.quadro(q, Math.abs(a) < 0.34 && q.m.visible, Math.abs(a) < 0.8 && topo < V.h * 1.5 && resto > 0); if (!q.m.visible) return; q.U.uSobe.value = sobe; q.U.uGiro.value = a + 0.064; q.U.uR.value = R; q.U.uTam.value.set(tm, tm * 0.625); q.U.uVel.value = vel; q.U.uForca.value = amortece(q.U.uForca.value, Math.abs(a) < 0.4 && ativo ? 1 : 0, 6, dt); q.U.uMouse.value.set(p.sx / tm + 0.5, (p.sy - sobe - R * 0.122) / (tm * 0.625) + 0.5); });
-        naSala = dentro ? suave(clamp(Math.min(1 - topo / (V.h * 0.55), (resto - V.h * 0.45) / (V.h * 0.5)))) : 0; tom = SALAS[casos[Math.round(clamp(giro, 0, casos.length - 1))].slug];
+        paineis.forEach((q) => { const a = (giro - q.i) * PASSO; q.m.visible = dentro && Math.abs(a) < 0.95 && !!q.U.uMapa.value; videos.quadro(q, Math.abs(a) < 0.34 && q.m.visible, Math.abs(a) < 0.8 && topo < V.h * 1.5 && resto > 0); if (!q.m.visible) return; q.U.uSobe.value = sobe; q.U.uEntra.value = mob ? clamp((V.h * 0.72 - topo) / (V.h * 0.3)) : 1; q.U.uGiro.value = a + 0.064; q.U.uR.value = R; q.U.uTam.value.set(tm, tm * 0.625); q.U.uVel.value = vel; q.U.uForca.value = amortece(q.U.uForca.value, Math.abs(a) < 0.4 && ativo ? 1 : 0, 6, dt); q.U.uMouse.value.set(p.sx / tm + 0.5, (p.sy - sobe - R * 0.122) / (tm * 0.625) + 0.5); });
+        naSala = dentro ? suave(clamp(Math.min(1 - topo / (V.h * 0.55), (resto - V.h * (mob ? 0.75 : 0.45)) / (V.h * (mob ? 0.25 : 0.5))))) : 0; tom = SALAS[casos[Math.round(clamp(giro, 0, casos.length - 1))].slug];
         fichas.forEach((f, i) => { const d = Math.abs(giro - i), o = dentro ? clamp((0.36 - d) / 0.14) : 0; if (f._o === o) return; f._o = o; f.style.opacity = o; f.style.visibility = o > 0.02 ? 'visible' : 'hidden'; f.style.transform = `translate3d(0,${((i - giro) * 90).toFixed(1)}px,0)`; });
       }
-      const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); if (raiz._ct !== claro) { raiz._ct = claro; raiz.style.setProperty('--veu', (mob ? Math.max(1 - claro, naSala * 0.94) : 1 - claro).toFixed(3)); }
+      const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); /* no celular quase tudo passa por baixo do menu: o fundo dele só abre no começo da página e no contato já parado */
+      const veu = !mob ? 1 - claro : fim ? clamp((Y.contato.y - y) / 70) : Math.max(1 - claro, naSala * 0.94, clamp((y - 50) / 130) * 0.94);
+      if (raiz._ct !== veu) { raiz._ct = veu; raiz.style.setProperty('--veu', veu.toFixed(3)); }
       /* no celular o texto do topo sai antes de passar por baixo do menu */
-      if (mob) { const o = clamp(1 - (y - 8) / 90); if (topoTexto._o !== o) { topoTexto._o = o; topoTexto.style.opacity = o; } }
+      if (mob) { const o = clamp(1 - (y - 4) / 40); if (topoTexto._o !== o) { topoTexto._o = o; topoTexto.style.opacity = o; } }
       if (ola && y > V.h * 2) rubrica.apaga();
       /* túnel */
       progresso(tunel, est); const tt = (y - tunel._cx.y + V.h) / (tunel._cx.h + V.h), noTunel = tt > 0.02 && tt < 0.98; tun.visible = noTunel;
       const ot = suave(clamp(Math.min((tt - 0.24) / 0.14, ((ESTREITO.matches ? 0.74 : 0.92) - tt) / (ESTREITO.matches ? 0.08 : 0.12))));
-      if (noTunel) { const f = suave(clamp(Math.min((tt - 0.1) / 0.2, ((mob ? 0.76 : 0.96) - tt) / (mob ? 0.12 : 0.18)))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260);
+      if (noTunel) { const f = suave(clamp(Math.min((tt - (mob ? 0.03 : 0.1)) / (mob ? 0.14 : 0.2), ((mob ? 0.76 : 0.96) - tt) / (mob ? 0.12 : 0.18)))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260);
         /* na tela estreita a palavra apaga quando cruza o título, senão ninguém lê nenhum dos dois */
         if (mob) { const e = V.h / 2 / Math.tan(n.camera.fov * Math.PI / 360), k = e / Math.max(1, e - z), r = tit.getBoundingClientRect(); q.m.material.opacity *= lerp(1, 0.1 + 0.9 * clamp((Math.abs(q.m.position.y * k - (V.h / 2 - r.top - r.height / 2)) - r.height / 2 - 29 * k) / 40), ot); } }); }
       if (tit._o !== ot) { tit._o = ot; tit.style.opacity = ot; tit.style.transform = `scale(${lerp(0.9, 1, ot)})`; }
@@ -120,7 +122,7 @@ async function monta() {
         Y.cargos.forEach((c, i) => { const antes = Y.cargos[i - 1]; if (y >= Math.min(c.y + 118 - V.h * 0.45, Math.max(c.y - V.h * 0.82, antes ? antes.y + 250 : -1e9))) k = i; }); const u = Y.cargos.at(-1); if (y > u.y + u.h) k = -1; }
         else k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
       if (m !== modo) { modo = m; desde = t; }
-      const F = formas[m], cel = mob ? Math.min(V.w * 0.225, 106) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
+      const F = formas[m], cel = mob ? Math.min(V.w * 0.208, 100) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
       if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.11 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
@@ -143,7 +145,7 @@ async function monta() {
       if (pulo) { for (const q of B.lista) { if (q.ts < 1) continue; const dx = q.x - pulo.x, dy = q.y - pulo.y, d = Math.hypot(dx, dy) + 1, f = 1500 * Math.exp(-d / 420); q.vx += dx / d * f + (q.atraso - 0.5) * 500; q.vy += dy / d * f * 0.6 + 620 + q.atraso * 520; q.vz += 260 + q.atraso * 640; } pulo = null; }
       perto = ativo && !!F && noBloco(p.x, p.y);
       if (raiz._mao !== perto) { raiz._mao = perto; document.body.style.cursor = perto ? 'pointer' : ''; }
-      v3.set(p.sx, p.sy, 0); B.anda(dt, { mouse: ativo ? v3 : null, raio: mob ? 84 : 130, forca: 9000, rigidez: m === 'tambor' || m === 'tunel' ? 160 : 58, atrito: m === 'tambor' || m === 'tunel' ? 16 : 9, girar: 0.02, base: F ? rot : null });
+      v3.set(p.sx, p.sy, 0); B.anda(dt, { mouse: ativo ? v3 : null, raio: !mob ? 130 : m === 'seta' ? 46 : 84, forca: !mob ? 9000 : (m === 'seta' ? 3500 : 9000) * (1 - 0.85 * clamp(Math.abs(vel) / 5)), /* rolar por cima não desmonta; encostar e mexer, sim */ rigidez: m === 'tambor' || m === 'tunel' ? 160 : 58, atrito: m === 'tambor' || m === 'tunel' ? 16 : 9, girar: 0.02, base: F ? rot : null });
     });
   }
   n.ganchos.quadro.push(({ y }) => (marca.style.transform = `translate3d(0,${(clamp(y / H) * 130).toFixed(1)}px,0)`));
