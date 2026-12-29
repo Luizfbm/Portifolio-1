@@ -24,7 +24,7 @@ npm run deploy     # build + wrangler deploy, à mão (o normal é o deploy auto
 
 O GitHub Actions (`.github/workflows/ci.yml`) roda o build em todo PR e em todo push na `main`. Na `main`, com o build verde, ele publica o `dist/` no Worker `portifolio` com o Wrangler. Precisa do secret `CLOUDFLARE_API_TOKEN` (token da Cloudflare com o modelo "Edit Cloudflare Workers") e da variável `CLOUDFLARE_ACCOUNT_ID` no repositório. O `public/_redirects` manda os endereços antigos (`/cases/fixa`) para os novos com 301.
 
-Quem abre o site bem no meio de uma publicação pode receber um arquivo que ainda não chegou. O script no `index.html` percebe isso e recarrega a página sozinho, no máximo quatro vezes seguidas.
+Quem abre o site bem no meio de uma publicação pode receber um arquivo que ainda não chegou. O script no `index.html` percebe isso e recarrega a página sozinho, no máximo seis vezes seguidas, por pouco mais de um minuto.
 
 ## Onde mexer
 

@@ -38,9 +38,9 @@
     </style>
     <script>
       /* Quem abre o site no meio de uma publicação pode pedir um arquivo que ainda não chegou e ver a tela vazia.
-         Aqui a página espera um pouco e recarrega, no máximo quatro vezes seguidas. */
+         Aqui a página espera um pouco e recarrega, no máximo seis vezes seguidas, por pouco mais de um minuto. */
       (function () {
-        var chave = 'recargas', esperas = [1, 3, 6, 12], agendada = false;
+        var chave = 'recargas', esperas = [1, 3, 6, 12, 20, 30], agendada = false;
         function montada() { return document.querySelector('.pagina, #root > *'); }
         function recarrega() {
           /* página já montada fica como está: ninguém perde o lugar onde estava lendo */
