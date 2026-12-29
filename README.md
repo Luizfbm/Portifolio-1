@@ -38,6 +38,7 @@ Quem abre o site bem no meio de uma publicação pode receber um arquivo que ain
 - `src/data/ui.ts`: textos de interface nos dois idiomas
 - `src/styles/`: as páginas de dentro; `tokens.css` tem as cores (as mesmas da home) e `case.css` a luz de cada projeto
 - `public/assets/cases/`: prints dos projetos rodando local com dados de exemplo
+- `public/assets/arquitetura/`: diagramas das arquiteturas, em pt e en, largos e de celular. Não edite à mão: mude `scripts/arquitetura/projetos.py` e rode `gerar.py`
 - `public/og/`: imagens de preview (1200×630) do site e de cada case
 - `public/cv/`: currículos em PDF, vindos do repositório Resume
 
@@ -47,6 +48,7 @@ O `vite.config.ts` gera `dist/en.html`, `dist/cases/*.html` e `dist/en/cases/*.h
 
 - Letras 3D e assinatura: fonte WindSong (SIL Open Font License)
 - Ícones do contato: Remix Icon
+- Ícones dos diagramas: SVG Logos, Simple Icons, Devicon e Remix Icon, pelo Iconify. As marcas são dos seus donos
 - Menu, botões, datas e tecnologias: fonte Departure Mono (SIL OFL)
 - Letreiro VIX: fonte Modak; `</>`: Pixelify Sans (as duas SIL OFL)
 - Black Sabbath, Pink Floyd, Monster e Macintosh são marcas e obras dos seus donos; os adesivos são só homenagem

@@ -12,6 +12,7 @@ import './styles/pecas.css';
 import './styles/case.css';
 import './styles/varre.css';
 import './styles/lupa.css';
+import './styles/passos.css';
 
 /**
  * Rota nova entra pelo topo; hash leva à seção depois que ela existe. A troca

@@ -1,5 +1,6 @@
-import { casos, fixaCaso, esc, t, caminho } from './dados.js';
+import { casos, fixaCaso, esc, t, caminho, idioma } from './dados.js';
 import { GITHUB, iconeDoLink } from '../lib/icones.ts';
+import { CELULAR, desenhos } from '../lib/arquitetura.ts';
 export const todos = [fixaCaso, ...casos];
 export const imagem = (c, i = 0) => c.screens?.[i]?.src;
 export const lista = (xs, cls = '') => `<ul class="${cls}">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -11,6 +12,8 @@ const tela = (s) => { const img = `<img src="${s.src}" alt="${esc(s.alt)}" loadi
 /* site do projeto e repositório no topo da janela, sempre à mão. O site vem primeiro */
 const atalhos = (c) => [...c.links].sort((a, b) => (iconeDoLink(a.href) === GITHUB) - (iconeDoLink(b.href) === GITHUB)).map((l) => { const i = iconeDoLink(l.href), nome = `${i === GITHUB ? t.ui.caseOnGitHub : t.ui.caseOnSite}: ${c.name}`; return `<a class="atalho aperta" href="${l.href}" target="_blank" rel="noopener" aria-label="${esc(nome)}" title="${esc(i === GITHUB ? 'GitHub' : l.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg></a>`; }).join('');
 
+const arquitetura = (c) => { const { largo, celular } = desenhos(c.slug, idioma); return `<picture class="desenho"><source media="${CELULAR}" srcset="${celular.src}" width="${celular.w}" height="${celular.h}"><img src="${largo.src}" width="${largo.w}" height="${largo.h}" alt="${esc(c.architecture.alt)}" loading="lazy"></picture><ol class="passos">${c.architecture.steps.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`; };
+
 function folha(c) {
   return `<div class="caso-topo"><span>${esc(c.name)}</span>${atalhos(c)}<button class="aperta" data-fecha>${t.ui.close}</button></div>
   <h2>${esc(c.headline)}</h2><p>${esc(c.summary)}</p>
@@ -18,7 +21,7 @@ function folha(c) {
   <p>${esc(c.story)}</p>${c.challenge ? `<p style="margin-top:16px">${esc(c.challenge.body)}</p>` : ''}
   <div class="caso-links">${c.links.map((l) => `<a href="${l.href}" target="_blank" rel="noopener"><span class="varre">${esc(l.label)}</span></a>`).join('')}<a href="${caminho(c.slug === 'fixa' ? '/fixa' : `/cases/${c.slug}`)}"><span class="varre">${c.slug === 'fixa' ? t.ui.product.seePage : t.pagina}</span></a></div>
   ${c.video ? `<figure><video src="${c.video.src}" poster="${c.video.poster}" controls muted playsinline preload="none" aria-label="${esc(c.video.label)}"></video><figcaption>${esc(c.video.caption)}</figcaption></figure>` : ''}
-  <h3>${t.ui.caseArchitecture}</h3><figure><div class="desliza" tabindex="0"><img src="${c.architecture.src}" alt="${esc(c.architecture.alt)}" loading="lazy"></div><figcaption>${esc(c.architecture.caption)}</figcaption></figure>
+  <h3>${t.ui.caseArchitecture}</h3><figure>${arquitetura(c)}<figcaption>${esc(c.architecture.caption)}</figcaption></figure>
   <h3>${t.funciona}</h3><div class="caso-pontos">${c.points.map((p) => `<div><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`).join('')}</div>
   <h3>${t.telas}</h3>${(c.screens || []).map((s) => `<figure>${tela(s)}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}
   ${c.screensNote ? `<p style="margin-top:16px">${esc(c.screensNote)}</p>` : ''}

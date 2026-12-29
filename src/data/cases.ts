@@ -25,7 +25,8 @@ export type CaseStudy = {
   screensNote?: string;
   /** Vídeo curto, sem áudio, do produto funcionando. Fica antes dos prints. */
   video?: { src: string; poster: string; label: string; caption: string };
-  architecture: { src: string; alt: string; caption: string };
+  /** O desenho sai de scripts/arquitetura. `steps` são os passos numerados que aparecem nele. */
+  architecture: { alt: string; caption: string; steps: string[] };
   points: { title: string; body: string }[];
   code: CodeTab[];
   closing: string;
@@ -108,10 +109,17 @@ const fixa: CaseStudy = {
     }
   ],
   architecture: {
-    src: '/assets/fixa-architecture.svg',
-    alt: 'Diagrama do Fixa com a PWA no iPhone e o Claude como clientes, o servidor Hono com API, geração, sincronização e MCP, os dados em SQLite e Cloudflare R2, a LLM pelo OpenRouter e o módulo de domínio compartilhado.',
+    alt: 'Arquitetura do Fixa em quatro divisões: quem conversa com o servidor (app no iPhone, IndexedDB e Claude), o servidor Hono (API, geração, sincronização e MCP), IA e dados (OpenRouter, SQLite e Google Drive) e o motor de estudo, que roda nos dois lados.',
     caption:
-      'A PWA estuda no aparelho, com o IndexedDB, e conversa com o servidor por uma sincronização com cursor. O servidor é um processo Hono só: API com login Google ou GitHub, um trabalhador que manda cada fonte para a LLM, a sincronização e o MCP para o Claude. O SQLite guarda a cópia oficial, o R2 guarda os originais e o motor de estudo é o mesmo módulo nos dois lados.'
+      'Sem rede, o estudo segue no aparelho com o IndexedDB, e a sincronização acerta tudo quando a conexão volta. O motor de estudo é o mesmo módulo nos dois lados.',
+    steps: [
+      'O app envia a foto, o PDF, o desenho ou o código.',
+      'A API guarda o original no R2 e passa a fonte para a geração.',
+      'A LLM propõe os itens, sem guardar nem treinar com o material.',
+      'O que passa na validação vai para o SQLite e espera na Fila.',
+      'A sincronização pega só o que mudou desde a última vez.',
+      'O iPhone recebe os itens, eu aprovo e estudo mesmo sem rede.'
+    ]
   },
   points: [
     {
@@ -351,10 +359,17 @@ export const cases: CaseStudy[] = [
       }
     ],
     architecture: {
-      src: '/assets/terminators-lunar-architecture.svg',
-      alt: 'Diagrama do Lunar Landing Site Navigator com interface React e Three.js, API FastAPI, motor de visibilidade e dados da NASA.',
+      alt: 'Arquitetura do Lunar Landing Site Navigator em cinco divisões: navegador, entrada com Cloudflare Tunnel e Caddy, API em FastAPI com fila e assistente, motor em Python e os dados abertos do SPICE, da IAU e do LOLA.',
       caption:
-        'A interface manda a Query para a API pelo contrato OpenAPI. O motor calcula a posição do Sol e da Terra com SPICE a cada 15 minutos, monta a Horizon mask com 720 raios sobre os DEMs do LOLA e compara os dois. Fila, cache e o assistente ficam na borda da API.'
+        'O assistente não calcula nada: a LLM só escolhe qual operação da própria API ler. Com a fila cheia, a API responde que está ocupada em vez de travar.',
+      steps: [
+        'A tela manda o ponto da Lua e o período.',
+        'O túnel recebe o pedido sem nenhuma porta aberta na VPS.',
+        'O Caddy entrega o site e repassa a pergunta para a API.',
+        'A API procura no cache e, se não achar, entra na fila.',
+        'O motor cruza a posição do Sol e da Terra com o horizonte do lugar.',
+        'Volta quando cada um aparece, some e atrás de qual relevo.'
+      ]
     },
     points: [
       {
@@ -497,10 +512,17 @@ def _refine(left: Look, right: Look, body: Seen, look: Callable[[datetime], Look
       }
     ],
     architecture: {
-      src: '/assets/fullstack-challenge-architecture.svg',
-      alt: 'Diagrama da arquitetura do Chrono Crash com React Vite, Kong, Keycloak, Game Service, Wallet Service, RabbitMQ, PostgreSQL e observabilidade.',
+      alt: 'Arquitetura do Chrono Crash em cinco divisões: navegador, entrada com Kong e Keycloak, serviços Game e Wallet ligados pelo RabbitMQ, um banco PostgreSQL para cada serviço e observabilidade com OpenTelemetry, Jaeger, Prometheus e Grafana.',
       caption:
-        'React/Vite entra pelo Kong. O gateway encaminha REST e Socket.IO para o Game Service, o Keycloak emite JWTs, Game e Wallet validam por JWKS, o RabbitMQ carrega os comandos financeiros e Prometheus, Grafana, Jaeger e OpenTelemetry dão visibilidade da operação.'
+        'Game e Wallet nunca se chamam direto: o dinheiro só anda pela fila. Se a mesma mensagem chegar duas vezes, a carteira reconhece e não cobra de novo.',
+      steps: [
+        'A pessoa aposta, e o pedido chega ao Kong.',
+        'O Kong confere o limite de pedidos e manda para o Game.',
+        'O Game grava a aposta e o comando de débito juntos.',
+        'O comando entra na fila do RabbitMQ.',
+        'O Wallet tira o comando da fila.',
+        'O saldo é descontado, e o comando fica marcado como feito.'
+      ]
     },
     points: [
       {
@@ -678,10 +700,17 @@ export class ProvablyFair {
       }
     ],
     architecture: {
-      src: '/assets/iaejovem-architecture.svg',
-      alt: 'Diagrama da arquitetura do IAeJovem com atores, middleware RBAC, painéis, API routes, Abacus AI e camada de dados Prisma PostgreSQL.',
+      alt: 'Arquitetura do IAeJovem em cinco divisões: aluno, professor e administração, login com middleware, um painel em Next.js para cada papel, as API Routes e, por fim, a Abacus.AI e o PostgreSQL com Prisma.',
       caption:
-        'O middleware libera rotas conforme o papel do usuário, os painéis chamam API Routes, a Ayla conversa via Abacus.AI e a análise emocional fica separada do texto privado.'
+        'A IA externa só conversa. A nota sai de uma conta feita no próprio servidor, e o texto do aluno fica fora dos outros painéis.',
+      steps: [
+        'O aluno entra com a conta dele.',
+        'O middleware confere o papel e abre só o painel dele.',
+        'Cada mensagem vai para a rota de chat.',
+        'A Abacus.AI escreve a fala da Ayla, que chega aos poucos.',
+        'Quando a conversa acaba, outra rota calcula a nota.',
+        'Nota e pontos vão para o banco, com um aviso se a nota for baixa.'
+      ]
     },
     points: [
       {
@@ -816,10 +845,17 @@ const redemption = await prisma.$transaction(async (tx) => {
       }
     ],
     architecture: {
-      src: '/assets/case-flow-architecture.svg',
-      alt: 'Diagrama da arquitetura do Case Flow com usuários, frontend Next.js, API Routes serverless, Abacus.AI NLP, Prisma ORM, NextAuth e PostgreSQL.',
+      alt: 'Arquitetura do Case Flow em cinco divisões: a equipe da empresa, o login com NextAuth, as telas de chatbot, kanban e conhecimento, as API Routes e, por fim, a Abacus.AI e o PostgreSQL com Prisma.',
       caption:
-        'A interface envia mensagens e ações para API Routes serverless. O NLP externo interpreta a demanda e o Prisma grava tickets, usuários e comentários no PostgreSQL.'
+        'A IA só lê a conversa e sugere os campos. Quem cria e guarda o chamado é a API, no mesmo banco que alimenta o quadro e os artigos.',
+      steps: [
+        'A pessoa conta o problema no chatbot.',
+        'A conversa vai para a rota que cria o chamado.',
+        'A Abacus.AI sugere título, categoria e prioridade.',
+        'A API grava o chamado e o primeiro comentário.',
+        'A rota de chamados lê o banco.',
+        'O chamado aparece no Kanban para a equipe.'
+      ]
     },
     points: [
       {
@@ -974,10 +1010,17 @@ function detectTicketIntent(message: string): boolean {
       }
     ],
     architecture: {
-      src: '/assets/dev-roast-architecture.svg',
-      alt: 'Diagrama da arquitetura do Dev-roast com Client, Next.js App Router, tRPC Router, Gemini e PostgreSQL.',
+      alt: 'Arquitetura do Dev-roast em três divisões: navegador com editor, resultado e link compartilhado, servidor Next.js 16 com tRPC, Server Components e imagem de prévia, e por fim o Gemini e o PostgreSQL com Drizzle.',
       caption:
-        'Fluxo server-first: páginas e Server Components preparam dados via tRPC, as mutações passam por API Route, a análise usa Gemini e os resultados ficam em PostgreSQL com Drizzle ORM.'
+        'Só o envio do código passa por HTTP. Para ler, os Server Components chamam o mesmo router direto no servidor.',
+      steps: [
+        'O editor envia o código, a linguagem e o tom.',
+        'O roast.create monta o pedido para o Gemini.',
+        'O Gemini devolve nota, críticas e correção.',
+        'O roast e cada ponto da análise são gravados juntos.',
+        'Os Server Components leem o banco pelo tRPC.',
+        'A página do resultado chega pronta ao navegador.'
+      ]
     },
     points: [
       {
@@ -1119,7 +1162,7 @@ function translate(study: CaseStudy): CaseStudy {
     closing: text.closing,
     links: study.links.map((link) => (link.label === 'Repositório' ? { ...link, label: text.repoLabel } : link)),
     screens: study.screens?.map((screen, index) => ({ ...screen, ...text.screens?.[index] })),
-    architecture: { ...study.architecture, ...text.architecture }
+    architecture: text.architecture
   };
 }
 

@@ -1,0 +1,69 @@
+/* O desenho da arquitetura. No celular ele vai de borda a borda, para o texto de dentro ficar maior. */
+.desenho {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .desenho {
+    margin-inline: calc(var(--gutter, clamp(20px, 4vw, 64px)) * -1);
+  }
+
+  .diagram .desenho img,
+  .caso figure .desenho img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* Os passos numerados debaixo do desenho da arquitetura, com o mesmo selo dourado das setas. */
+.passos {
+  counter-reset: passo;
+  display: grid;
+  gap: 14px 32px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .passos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .passos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.passos li {
+  counter-increment: passo;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  margin: 0;
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.passos li::before {
+  content: counter(passo);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f3c263;
+  color: #15130c;
+  font: 14px/1 'Departure Mono', ui-monospace, monospace;
+}
+
+figure .passos + figcaption {
+  margin-top: 22px;
+}
