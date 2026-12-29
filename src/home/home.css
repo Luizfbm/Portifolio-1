@@ -2,6 +2,7 @@
 @import '@fontsource-variable/instrument-sans/wght.css';
 @import '@fontsource/departure-mono/latin-400.css';
 @import '../styles/varre.css';
+@import '../styles/lupa.css';
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;background:var(--fundo)}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
@@ -11,7 +12,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:inherit;line-height:1.02;text-
 ::selection{background:var(--tinta);color:var(--fundo)}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
 .cena{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none}
-.pagina{position:relative;z-index:1;opacity:0;transition:opacity 500ms cubic-bezier(.23,1,.32,1)}.pronto .pagina{opacity:1}
+.pagina{position:relative;z-index:1;opacity:0;transition:opacity 500ms cubic-bezier(.23,1,.32,1)}.pronto .pagina{opacity:1}.de-dentro .pagina{transition-duration:200ms}
 .com-planos [data-gl=texto],.com-planos [data-gl=texto] *{color:transparent!important}.com-planos [data-gl=imagem] img{opacity:0}
 [data-gl=imagem]{overflow:hidden;border-radius:6px;aspect-ratio:16/10}[data-gl=imagem] img{width:100%;height:100%;object-fit:cover}
 [data-rolo]{will-change:auto;transform-origin:50% 50%}

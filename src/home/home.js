@@ -167,7 +167,7 @@ function ligaMenu({ lenis }) {
 /** Entrada da home. Fora dela (cases, Fixa, Toolbox) quem manda é o app em React; ir e voltar é navegação normal. */
 export async function abreHome() {
   const aqui = location.pathname;
-  history.scrollRestoration = 'manual'; document.title = t.ui.title; document.documentElement.lang = t.ui.htmlLang;
+  history.scrollRestoration = 'manual'; if (document.referrer.startsWith(location.origin)) document.documentElement.classList.add('de-dentro'); document.title = t.ui.title; document.documentElement.lang = t.ui.htmlLang;
   const n = await monta(); ligaCasos(n); ligaMenu(n);
   const alvo = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
   if (alvo) n.lenis.scrollTo(alvo, { immediate: true, force: true });

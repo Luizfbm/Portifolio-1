@@ -96,9 +96,18 @@ export function CaseScreens({ study }: { study: CaseStudy }) {
       <div className="screens">
         {study.screens?.map((screen) => (
           <figure key={screen.src} className="screen">
-            <div className={screen.tira ? 'desliza desliza--tira' : undefined} tabIndex={screen.tira ? 0 : undefined}>
-              <img src={screen.src} alt={screen.alt} loading="lazy" />
-            </div>
+            {screen.tira ? (
+              <div className="desliza desliza--tira" tabIndex={0}>
+                <img src={screen.src} alt={screen.alt} loading="lazy" />
+              </div>
+            ) : (
+              <div className="lupa">
+                <div className="lupa__tela">
+                  <img src={screen.src} alt={screen.alt} loading="lazy" />
+                </div>
+                <button className="lupa__botao" type="button" aria-pressed="false" aria-label={t.caseZoom} />
+              </div>
+            )}
             <figcaption>{screen.caption}</figcaption>
           </figure>
         ))}
