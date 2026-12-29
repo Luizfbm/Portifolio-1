@@ -21,15 +21,29 @@ function folha(c) {
   <p style="margin-top:48px;font-weight:600">${esc(c.closing)}</p>`;
 }
 
-/** Abre o case por cima da página. Interrompível: fechar no meio da entrada volta de onde está. */
+/**
+ * Abre o case por cima da página. Dá para mudar de ideia no meio: fechar enquanto abre, ou abrir outro enquanto fecha, continua de onde está.
+ * Ao fechar, a página volta a responder na hora; a janela já não é mais um diálogo, só um painel terminando de sair (classe saindo).
+ * O voltar do navegador (ou o gesto na borda do celular) fecha a janela em vez de sair do site.
+ */
 export function ligaCasos({ lenis }) {
   const d = document.createElement('dialog'); d.className = 'caso'; d.innerHTML = '<div class="caso-folha" data-lenis-prevent tabindex="-1"></div>';
-  document.body.append(d); const f = d.firstChild; let fim;
-  const fecha = () => { d.removeAttribute('data-aberto'); clearTimeout(fim); fim = setTimeout(() => { d.close(); lenis.start(); }, 420); };
+  document.body.append(d); const f = d.firstChild; let aberto = false, ignora = false, saida;
+  if (history.state?.caso) history.replaceState(null, '');
+  const abreCaso = (c) => {
+    f.innerHTML = folha(c); d.setAttribute('aria-label', c.name); clearTimeout(saida); d.classList.remove('saindo'); if (!d.open) d.showModal();
+    f.scrollTop = 0; /* só vale com a janela já na tela: antes disso o navegador devolve a rolagem do case anterior */
+    lenis.stop(); if (!aberto) history.pushState({ caso: c.slug }, ''); aberto = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (aberto) d.setAttribute('data-aberto', ''); }));
+  };
+  const fecha = (peloVoltar = false) => {
+    if (!aberto) return; aberto = false; d.classList.add('saindo'); d.removeAttribute('data-aberto'); d.close(); saida = setTimeout(() => d.classList.remove('saindo'), 440); lenis.start();
+    if (!peloVoltar && history.state?.caso) { ignora = true; history.back(); }
+  };
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-caso]');
-    if (b) { const c = todos.find((x) => x.slug === b.dataset.caso); if (!c) return; e.preventDefault(); clearTimeout(fim); f.innerHTML = folha(c); f.scrollTop = 0; if (!d.open) d.showModal(); d.setAttribute('aria-label', c.name); lenis.stop(); requestAnimationFrame(() => requestAnimationFrame(() => d.setAttribute('data-aberto', ''))); }
-    else if (e.target === d || e.target.closest('.caso [data-fecha]')) fecha();
+    const b = e.target.closest('[data-caso]'), c = b && todos.find((x) => x.slug === b.dataset.caso);
+    if (c) { e.preventDefault(); abreCaso(c); } else if (e.target === d || e.target.closest('.caso [data-fecha]')) fecha();
   });
   d.addEventListener('cancel', (e) => { e.preventDefault(); fecha(); });
+  addEventListener('popstate', () => { if (ignora) ignora = false; else fecha(true); });
 }

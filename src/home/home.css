@@ -18,11 +18,11 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:inherit;line-height:1.02;text-
 .aperta{transition:transform 160ms cubic-bezier(.23,1,.32,1)}.aperta:active{transform:scale(.97)}
 .pular{position:fixed;left:16px;top:-60px;z-index:20;background:var(--tinta);color:var(--fundo);padding:10px 16px;border-radius:8px}.pular:focus{top:16px}
 /* Painel do case */
-.caso{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;color:var(--tinta);overflow:hidden}
-.caso::backdrop{background:rgba(0,0,0,.45);opacity:0;transition:opacity 300ms ease}.caso[data-aberto]::backdrop{opacity:1}
-.caso-folha{position:absolute;inset:0 0 0 auto;width:min(1080px,100%);background:var(--folha);overflow-y:auto;overscroll-behavior:contain;padding:clamp(20px,4vw,64px);transform:translateX(100%);transition:transform 420ms cubic-bezier(.32,.72,0,1)}
+.caso{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;color:var(--tinta);z-index:40;overflow:clip;pointer-events:none;transition:background-color 300ms ease}.caso.saindo{display:block}
+.caso::backdrop{background:none}.caso[open]{pointer-events:auto}.caso[data-aberto]{background:rgba(0,0,0,.45)}
+.caso-folha{position:absolute;inset:0 0 0 auto;width:min(1080px,100%);background:var(--folha);overflow-y:auto;overscroll-behavior:contain;outline:none;padding:0 clamp(20px,4vw,64px) clamp(40px,6vw,64px);transform:translateX(100%);transition:transform 420ms cubic-bezier(.32,.72,0,1)}
 .caso[data-aberto] .caso-folha{transform:none}
-.caso-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;position:sticky;top:0;margin:-12px 0 32px;padding:12px 0;background:var(--folha);z-index:2;font-weight:600}
+.caso-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;position:sticky;top:0;margin:0 0 20px;padding:max(16px,env(safe-area-inset-top)) 0 14px;background:var(--folha);z-index:2;font-weight:600}
 .caso-topo button{padding:10px 18px;border-radius:999px;background:var(--tinta);color:var(--folha)}
 .caso h2{padding:0;font-size:clamp(1.35rem,min(6.6vw,3.2rem),3.2rem);letter-spacing:-.025em;margin-bottom:24px;max-width:20ch}
 .caso h3{font-size:clamp(1.5rem,2.4vw,2rem);letter-spacing:-.015em;margin:64px 0 20px}.caso p{max-width:68ch}
@@ -30,10 +30,13 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:inherit;line-height:1.02;text-
 .caso-leituras dd{font-weight:600;font-size:1.1rem;line-height:1.3}.caso-leituras dt,.caso figcaption{color:var(--tinta2);font-size:.95rem}
 .caso figure{margin-top:28px}.caso figure img,.caso figure video{width:100%;border-radius:8px}.caso figcaption{margin-top:10px;max-width:70ch}
 .caso-pontos{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px 40px}.caso-pontos h4{font-size:1.15rem;margin-bottom:6px;line-height:1.25;font-weight:600}
-.caso details{border-top:1px solid var(--linha);padding:16px 0}.caso summary{cursor:pointer;font-weight:600}.caso details p{margin-top:6px}
+.caso details{border-top:1px solid var(--linha)}.caso details[open]{padding-bottom:18px}.caso summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;cursor:pointer;font-weight:600;list-style:none;touch-action:manipulation}.caso summary::-webkit-details-marker{display:none}
+/* o sinal de mais vira menos: a barra em pé deita */
+.caso summary::after{content:'';flex:none;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) 50% 50%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 50% 50%/1.5px 100% no-repeat;opacity:.7;transition:background-size 200ms cubic-bezier(.23,1,.32,1)}.caso details[open] summary::after{background-size:100% 1.5px,1.5px 0}
+.caso details[open]>:not(summary){transition:opacity 200ms cubic-bezier(.23,1,.32,1),transform 200ms cubic-bezier(.23,1,.32,1)}@starting-style{.caso details[open]>:not(summary){opacity:0;transform:translateY(-6px)}}.caso details p{margin-top:2px}
 .caso pre{overflow:auto;background:#0c0d0f;color:#e4e7ea;padding:22px;border-radius:8px;font:14px/1.6 ui-monospace,Menlo,monospace;margin-top:14px}
 .caso-links{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:20px}.caso-links a{padding:10px 0}
-@media (prefers-reduced-motion:reduce){.caso-folha{transform:none;opacity:0;transition:opacity 150ms}.caso[data-aberto] .caso-folha{opacity:1}.pagina{transition:none}}
+@media (prefers-reduced-motion:reduce){.caso summary::after,.caso details[open]>:not(summary){transition:none}.caso-folha{transform:none;opacity:0;transition:opacity 150ms}.caso[data-aberto] .caso-folha{opacity:1}.pagina{transition:none}}
 :root{color-scheme:dark;--fundo:#0d0e10;--folha:#15171a;--tinta:#ecebe6;--tinta2:#9a9d9f;--linha:#ecebe615;--cor:#f3c263;--titulo:'Archivo Variable',sans-serif;--texto:'Instrument Sans Variable',sans-serif;--cols:3;--m:max(clamp(20px,3.6vw,52px),env(safe-area-inset-left),env(safe-area-inset-right));--r:14px}
 .pagina{padding-inline:var(--m)}.g{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}.g>*{padding-inline:var(--r)}
 h1,h2,.cia{font-family:var(--titulo);font-stretch:125%;font-weight:640;text-transform:uppercase;letter-spacing:-.03em}h2{font-size:clamp(2.2rem,5.6vw,6rem);line-height:.96;padding-inline:var(--r)}h3{font-weight:600;letter-spacing:-.015em}
