@@ -45,5 +45,6 @@ O `vite.config.ts` gera `dist/en.html`, `dist/cases/*.html` e `dist/en/cases/*.h
 
 - Letras 3D e assinatura: fonte WindSong (SIL Open Font License)
 - Ícones do contato: Remix Icon
+- Menu, botões, datas e tecnologias: fonte Departure Mono (SIL OFL)
 - Letreiro VIX: fonte Modak; `</>`: Pixelify Sans (as duas SIL OFL)
 - Black Sabbath, Pink Floyd, Monster e Macintosh são marcas e obras dos seus donos; os adesivos são só homenagem
