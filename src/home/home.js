@@ -66,7 +66,7 @@ async function monta() {
     const fundo = criaFundo(cena, casa), videos = preparaVideos(casos);
     const formas = Object.fromEntries(['seta', 'servidor', 'celular', 'banco', 'capelo'].map((k) => [k, pontos(k)]));
     const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
-    B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); });
+    B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); q.chega = true; });
     const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uEntra: { value: 1 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
     const raiz = document.documentElement; let yAntes = scrollY, carregou = false, corre = 0, pulo = null, perto = false, modo = '', desde = -9;
     const tun = new THREE.Group(); cena.add(tun); tun.visible = false;
@@ -99,7 +99,7 @@ async function monta() {
       if (!lista) {
         if (topo < V.h * 2.5 && !carregou) { carregou = true; paineis.forEach((q) => carrega.load(imagem(casos[q.i]), (tx) => { tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; q.U.uMapa.value = tx; })); }
         paineis.forEach((q) => { const a = (giro - q.i) * PASSO; q.m.visible = dentro && Math.abs(a) < 0.95 && !!q.U.uMapa.value; videos.quadro(q, Math.abs(a) < 0.34 && q.m.visible, Math.abs(a) < 0.8 && topo < V.h * 1.5 && resto > 0); if (!q.m.visible) return; q.U.uSobe.value = sobe; q.U.uEntra.value = mob ? clamp((V.h * 0.72 - topo) / (V.h * 0.3)) : 1; q.U.uGiro.value = a + 0.064; q.U.uR.value = R; q.U.uTam.value.set(tm, tm * 0.625); q.U.uVel.value = vel; q.U.uForca.value = amortece(q.U.uForca.value, Math.abs(a) < 0.4 && ativo ? 1 : 0, 6, dt); q.U.uMouse.value.set(p.sx / tm + 0.5, (p.sy - sobe - R * 0.122) / (tm * 0.625) + 0.5); });
-        naSala = dentro ? suave(clamp(Math.min(1 - topo / (V.h * 0.55), (resto - V.h * (mob ? 0.75 : 0.45)) / (V.h * (mob ? 0.25 : 0.5))))) : 0; tom = SALAS[casos[Math.round(clamp(giro, 0, casos.length - 1))].slug];
+        naSala = dentro ? suave(clamp(Math.min(1 - topo / (V.h * 0.55), (resto - V.h * 0.75) / (V.h * 0.25)))) : 0; tom = SALAS[casos[Math.round(clamp(giro, 0, casos.length - 1))].slug];
         fichas.forEach((f, i) => { const d = Math.abs(giro - i), o = dentro ? clamp((0.36 - d) / 0.14) : 0; if (f._o === o) return; f._o = o; f.style.opacity = o; f.style.visibility = o > 0.02 ? 'visible' : 'hidden'; f.style.transform = `translate3d(0,${((i - giro) * 90).toFixed(1)}px,0)`; });
       }
       const claro = Math.max(cetim, naSala * 0.92); fundo.anda(est, claro, ativo, naSala > cetim ? tom : casa); /* no celular quase tudo passa por baixo do menu: o fundo dele só abre no começo da página e no contato já parado */
@@ -110,15 +110,17 @@ async function monta() {
       if (ola && y > V.h * 2) rubrica.apaga();
       /* túnel */
       progresso(tunel, est); const tt = (y - tunel._cx.y + V.h) / (tunel._cx.h + V.h), noTunel = tt > 0.02 && tt < 0.98; tun.visible = noTunel;
-      const ot = suave(clamp(Math.min((tt - 0.24) / 0.14, ((ESTREITO.matches ? 0.74 : 0.92) - tt) / (ESTREITO.matches ? 0.08 : 0.12))));
-      if (noTunel) { const f = suave(clamp(Math.min((tt - (mob ? 0.03 : 0.1)) / (mob ? 0.14 : 0.2), ((mob ? 0.76 : 0.96) - tt) / (mob ? 0.12 : 0.18)))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260);
+      const ot = suave(clamp(Math.min((tt - (ESTREITO.matches ? 0.15 : 0.11)) / 0.1, ((ESTREITO.matches ? 0.74 : 0.92) - tt) / (ESTREITO.matches ? 0.08 : 0.12))));
+      /* nada do túnel aparece por cima do último projeto: só abaixo da borda dele */
+      const lente = V.h / 2 / Math.tan(n.camera.fov * Math.PI / 360), abaixo = (py) => clamp((V.h / 2 - py - resto - 6) / 50);
+      if (noTunel) { const f = suave(clamp(Math.min((tt - 0.03) / 0.14, ((mob ? 0.76 : 0.96) - tt) / (mob ? 0.12 : 0.18)))); corre += calmo ? 0 : 230 * dt + Math.abs(vel) * 8; tun.position.set(-p.sx * 0.05, -p.sy * 0.05, 0); placas.forEach((q) => { const z = ((q.z + corre * 0.55 + tt * 5200) % 4800) - 4000; q.m.position.set(Math.cos(q.a) * q.r * 1.5, Math.sin(q.a) * q.r * 0.85, z); q.m.material.opacity = f * clamp((z + 4000) / 1400) * clamp((760 - z) / 260) * abaixo(q.m.position.y * lente / Math.max(1, lente - z));
         /* na tela estreita a palavra apaga quando cruza o título, senão ninguém lê nenhum dos dois */
-        if (mob) { const e = V.h / 2 / Math.tan(n.camera.fov * Math.PI / 360), k = e / Math.max(1, e - z), r = tit.getBoundingClientRect(); q.m.material.opacity *= lerp(1, 0.1 + 0.9 * clamp((Math.abs(q.m.position.y * k - (V.h / 2 - r.top - r.height / 2)) - r.height / 2 - 29 * k) / 40), ot); } }); }
+        if (mob) { const k = lente / Math.max(1, lente - z), r = tit.getBoundingClientRect(); q.m.material.opacity *= lerp(1, 0.1 + 0.9 * clamp((Math.abs(q.m.position.y * k - (V.h / 2 - r.top - r.height / 2)) - r.height / 2 - 29 * k) / 40), ot); } }); }
       if (tit._o !== ot) { tit._o = ot; tit.style.opacity = ot; tit.style.transform = `scale(${lerp(0.9, 1, ot)})`; }
 
       /* blocos: a seta que aponta para o hello world, uma forma por emprego, engrenagens do tambor, poeira do túnel */
       let m = 'solto', k = -1; const meio = y + V.h * (mob ? 0.82 : 0.5); /* no celular a forma já chega montada, em vez de se montar em cima do texto */
-      if (nome.visible && b < 0.6) m = fim ? 'solto' : 'seta'; else if (dentro && topo < V.h * 0.22 && resto > V.h * 0.8) m = 'tambor'; else if (tt > 0.2 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
+      if (nome.visible && b < 0.6) m = !fim && saudacao.escrita() ? 'seta' : 'solto'; /* primeiro a palavra, depois quem aponta para ela */ else if (dentro && topo < V.h * 0.22 && resto > V.h * (mob ? 0.8 : 0.97)) m = 'tambor'; else if (tt > 0.12 && tt < (mob ? 0.74 : 0.9)) m = 'tunel'; else { if (mob) { /* troca quando a forma de trás já saiu da tela, ou no máximo quando a próxima chega ao meio */
         Y.cargos.forEach((c, i) => { const antes = Y.cargos[i - 1]; if (y >= Math.min(c.y + 118 - V.h * 0.45, Math.max(c.y - V.h * 0.82, antes ? antes.y + 250 : -1e9))) k = i; }); const u = Y.cargos.at(-1); if (y > u.y + u.h) k = -1; }
         else k = Y.cargos.findIndex((c) => meio > c.y - V.h * 0.1 && meio < c.y + c.h); if (k >= 0) m = cargos[k].dataset.forma; else if (meio > Y.escolas.y - V.h * 0.1 && meio < Y.escolas.y + Y.escolas.h) m = 'capelo'; }
       if (m !== modo) { modo = m; desde = t; }
@@ -132,14 +134,14 @@ async function monta() {
         if (mob && !calmo) {
           /* a forma anda junto com a página, sem ficar para trás, e troca de lugar encolhida, sem atravessar o texto */
           if (q.dono === 'forma') q.y += desce;
-          const dono = naMao ? 'forma' : m, lugar = naMao ? m : dono;
-          if (q.lugar !== lugar && (naMao || q.dono === 'forma')) { q.ts = 0; q.tx = q.x; q.ty = q.y; q.tz = q.z; if (q.s > 0.6 && Math.abs(q.y) < V.h * 0.55) return; q.s = 0; q.chega = naMao; }
+          const dono = naMao ? 'forma' : m, lugar = naMao ? m : dono, junta = naMao || m === 'seta';
+          if (q.lugar !== lugar && (junta || q.dono === 'forma')) { q.ts = 0; q.tx = q.x; q.ty = q.y; q.tz = q.z; if (q.s > 0.6 && Math.abs(q.y) < V.h * 0.55) return; q.s = 0; q.chega = junta; }
           q.lugar = lugar; q.dono = dono;
         }
         if (!calmo && t - desde < q.atraso * 0.3) return;
         if (F) { const f = F[i]; if (!f) { q.ts = 0; return; } v3.set(f[0], f[1], f[2]); v3.applyEuler(rot); q.tx = ox + v3.x * esc; q.ty = oy + v3.y * esc; q.tz = 60 + v3.z * esc; q.ts = lista && m !== 'seta' ? 0 : esc; q.tc = f[3]; if (q.chega) { q.chega = false; q.x = q.tx + (q.atraso - 0.5) * 60; q.y = q.ty + 30 * q.atraso; q.z = q.tz - 60; q.vx = q.vy = q.vz = 0; q.c = q.tc; } }
         else if (m === 'tambor') { const L = i % 2 ? 1 : -1, j = i >> 1, fila = j % 2, a = ((j >> 1) / 34) * 1.7 - 0.85, an = ((a + giro * PASSO + 8.5) % 1.7) - 0.85; if (j >= 68) { q.ts = 0; return; } q.tx = mob ? L * (V.w / 2 - 3) : L * (tm / 2 + 34 + fila * 19); q.ty = sobe + Math.sin(an) * R + R * 0.058; q.tz = R * (1 - Math.cos(an)) - R * 0.075; q.ts = mob ? (fila ? 0 : 11) : 17; q.tc = (j >> 1) % 7 === 0 ? 1 : 0; if (Math.abs(q.ty - q.y) > R * 0.9) { q.y = q.ty; q.z = q.tz; q.vy = q.vz = 0; } }
-        else if (m === 'tunel') { const d = rnd[i], z = ((d.z + corre) % 4200) - 3300; q.tx = Math.cos(d.a) * d.r * 1.3; q.ty = Math.sin(d.a) * d.r; q.tz = z; q.ts = d.t * clamp((z + 3300) / 900); q.tc = i % 9 === 0 ? 1 : 0; if (Math.abs(z - q.z) > 1500) { q.x = q.tx; q.y = q.ty; q.z = z; q.vx = q.vy = q.vz = 0; q.s = 0; } }
+        else if (m === 'tunel') { const d = rnd[i], z = ((d.z + corre) % 4200) - 3300; q.tx = Math.cos(d.a) * d.r * 1.3; q.ty = Math.sin(d.a) * d.r; q.tz = z; q.ts = d.t * clamp((z + 3300) / 900) * abaixo(q.ty * lente / Math.max(1, lente - z)); q.tc = i % 9 === 0 ? 1 : 0; if (Math.abs(z - q.z) > 1500) { q.x = q.tx; q.y = q.ty; q.z = z; q.vx = q.vy = q.vz = 0; q.s = 0; } }
         else q.ts = 0;
       });
       if (pulo) { for (const q of B.lista) { if (q.ts < 1) continue; const dx = q.x - pulo.x, dy = q.y - pulo.y, d = Math.hypot(dx, dy) + 1, f = 1500 * Math.exp(-d / 420); q.vx += dx / d * f + (q.atraso - 0.5) * 500; q.vy += dy / d * f * 0.6 + 620 + q.atraso * 520; q.vz += 260 + q.atraso * 640; } pulo = null; }

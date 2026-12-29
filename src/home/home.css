@@ -111,8 +111,6 @@ h1,h2,.cia{font-family:var(--titulo);font-stretch:125%;font-weight:640;text-tran
 .ficha{inset:auto var(--m) calc(100lvh - 100svh + 34px)}.ficha>*{margin-bottom:14px}.ficha .bt{margin:4px 0 0 var(--r)}.ficha h3{font-size:min(1.9rem,8vw)}
 .cargo .lado{padding-top:290px}.escolas{padding-top:262px}.exp>h2{margin-bottom:0}
 .tunel-fixo{height:100lvh}
-/* a sombra dos projetos continua para dentro do túnel e se desfaz, sem corte reto */
-.tunel{position:relative}.tunel::before{content:'';position:absolute;inset:0 calc(var(--m)*-1) auto;height:44vh;background:linear-gradient(var(--fundo) 8%,transparent);pointer-events:none}
 /* o currículo fica acima da barra do navegador */
 .abertura{gap:max(22svh,150px);padding-bottom:104px}
 }
@@ -122,7 +120,7 @@ h1,h2,.cia{font-family:var(--titulo);font-stretch:125%;font-weight:640;text-tran
 }
 @media(max-width:820px) and (min-height:501px){
 /* a seção ocupa a tela inteira mesmo com a barra do navegador escondida; a sobra vai para baixo */
-.contato{height:100lvh;padding-bottom:calc(100lvh - 100svh + 64px + env(safe-area-inset-bottom))}
+.contato{height:100lvh;padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 }
 /* Fixa: cartões de deslizar */
 @media(max-width:599px){.g.itens3{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--r);margin-inline:calc(var(--m)*-1);padding:4px var(--m) 10px;scrollbar-width:none;overscroll-behavior-x:contain}.g.itens3::-webkit-scrollbar{display:none}.g.itens3>div{flex:0 0 76%;margin:0;padding:20px;border:1px solid var(--linha);border-radius:8px;background:var(--folha);scroll-snap-align:center}}
@@ -146,3 +144,10 @@ h1,h2,.cia{font-family:var(--titulo);font-stretch:125%;font-weight:640;text-tran
 @media(max-width:820px),(max-height:500px){.cargo .feitos .pecas li{margin-bottom:0}}
 /* no toque: sem o clarão cinza, sem espera de toque duplo e sem selecionar o texto dos botões */
 html{-webkit-tap-highlight-color:transparent}a,button,[data-caso]{touch-action:manipulation}button,.bt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* diagramas e telas largas na janela do projeto: legíveis e de passar com o dedo */
+@media(max-width:700px){.desliza{margin-inline:calc(clamp(20px,4vw,64px)*-1);padding-inline:clamp(20px,4vw,64px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.desliza::-webkit-scrollbar{display:none}.caso .desliza img{width:820px;max-width:none}.caso .desliza--tira img{width:215vw;aspect-ratio:1800/940;object-fit:cover}
+/* Fixa: o botão principal na linha de cima, os outros dois lado a lado */
+.prod .botoes{display:grid;grid-template-columns:1fr 1fr}.prod .botoes .bt{text-align:center;padding-inline:8px}.prod .botoes .bt.cheio{grid-column:1/-1}}
+/* a sombra dos projetos continua para dentro do túnel e se desfaz, sem corte reto */
+.tunel{position:relative}.tunel::before{content:'';position:absolute;inset:0 calc(var(--m)*-1) auto;height:14vh;background:linear-gradient(var(--fundo),transparent);pointer-events:none}
+@media(max-height:500px){.tunel::before{display:none}}

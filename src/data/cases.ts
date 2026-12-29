@@ -19,7 +19,8 @@ export type CaseStudy = {
   /** Termos do domínio explicados para quem não é da área. */
   glossary?: { term: string; body: string }[];
   /** Prints do produto rodando local com dados de exemplo. O primeiro vira capa na vitrine. */
-  screens?: { src: string; alt: string; caption: string }[];
+  /** `tira`: imagem larga que no celular fica grande e passa com o dedo. */
+  screens?: { src: string; alt: string; caption: string; tira?: boolean }[];
   /** Troca a nota padrão dos prints quando eles não vêm de uma instância local. */
   screensNote?: string;
   /** Vídeo curto, sem áudio, do produto funcionando. Fica antes dos prints. */
@@ -90,6 +91,7 @@ const fixa: CaseStudy = {
   screens: [
     {
       src: '/assets/cases/fixa-iphone.webp',
+      tira: true,
       alt: 'Três telas do Fixa no iPhone, no modo escuro: a Hoje com 20 itens para revisar e 6 esperando aprovação, uma múltipla escolha respondida com a alternativa certa marcada e a explicação, e a Fila com um flashcard gerado de lru-cache.ts e os botões Descartar, Editar e Aprovar.',
       caption:
         'No iPhone, onde o app mora: a Hoje, um exercício rápido corrigido na hora com a explicação, e a Fila com um item gerado esperando aprovação.'

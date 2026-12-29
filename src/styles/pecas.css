@@ -361,10 +361,6 @@
   margin-bottom: 0.45rem;
 }
 
-.tool-page__end {
-  padding-bottom: clamp(4rem, 10vh, 7rem);
-}
-
 @media (max-width: 560px) {
   .tool-page__io {
     grid-template-columns: minmax(0, 1fr);

@@ -43,7 +43,9 @@ export function CaseBody({ study, withScreens = true }: { study: CaseStudy; with
       <section className="case__block" aria-labelledby="arquitetura-title">
         <h2 id="arquitetura-title">{t.caseArchitecture}</h2>
         <figure className="diagram">
-          <img src={study.architecture.src} alt={study.architecture.alt} loading="lazy" />
+          <div className="desliza" tabIndex={0}>
+            <img src={study.architecture.src} alt={study.architecture.alt} loading="lazy" />
+          </div>
           <figcaption>{study.architecture.caption}</figcaption>
         </figure>
       </section>
@@ -94,7 +96,9 @@ export function CaseScreens({ study }: { study: CaseStudy }) {
       <div className="screens">
         {study.screens?.map((screen) => (
           <figure key={screen.src} className="screen">
-            <img src={screen.src} alt={screen.alt} loading="lazy" />
+            <div className={screen.tira ? 'desliza desliza--tira' : undefined} tabIndex={screen.tira ? 0 : undefined}>
+              <img src={screen.src} alt={screen.alt} loading="lazy" />
+            </div>
             <figcaption>{screen.caption}</figcaption>
           </figure>
         ))}
