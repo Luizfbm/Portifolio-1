@@ -40,9 +40,6 @@
 
 .bar a {
   position: relative;
-  transition:
-    color 160ms ease,
-    opacity 160ms ease;
 }
 
 /* a área do toque passa da palavra, sem mexer no desenho */
@@ -186,30 +183,6 @@
   color: var(--ink);
 }
 
-.sweep__text {
-  position: relative;
-  display: inline-block;
-}
-
-.sweep__text::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.14em;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform var(--dur-base) var(--ease-light);
-}
-
-.sweep:hover .sweep__text::before,
-.sweep:focus-visible .sweep__text::before {
-  transform: scaleX(1);
-  transform-origin: left center;
-}
-
 .sweep__mark {
   width: 0.52em;
   height: 0.52em;
@@ -288,14 +261,6 @@
   gap: 0.45rem;
   font-size: var(--step-sub);
   font-weight: 600;
-  border-bottom: 1px solid var(--rule-strong);
-  padding-bottom: 0.15rem;
-  transition: border-color var(--dur-fast) var(--ease-light);
-}
-
-.product__built-link:hover,
-.product__built-link:focus-visible {
-  border-bottom-color: currentColor;
 }
 
 .product__built-link svg {

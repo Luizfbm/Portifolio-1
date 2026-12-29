@@ -10,7 +10,7 @@ function folha(c) {
   <h2>${esc(c.headline)}</h2><p>${esc(c.summary)}</p>
   <dl class="caso-leituras">${c.readings.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>
   <p>${esc(c.story)}</p>${c.challenge ? `<p style="margin-top:16px">${esc(c.challenge.body)}</p>` : ''}
-  <div class="caso-links">${c.links.map((l) => `<a class="aperta" href="${l.href}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}<a class="aperta" href="${caminho(c.slug === 'fixa' ? '/fixa' : `/cases/${c.slug}`)}">${c.slug === 'fixa' ? t.ui.product.seePage : t.pagina}</a></div>
+  <div class="caso-links">${c.links.map((l) => `<a href="${l.href}" target="_blank" rel="noopener"><span class="varre">${esc(l.label)}</span></a>`).join('')}<a href="${caminho(c.slug === 'fixa' ? '/fixa' : `/cases/${c.slug}`)}"><span class="varre">${c.slug === 'fixa' ? t.ui.product.seePage : t.pagina}</span></a></div>
   ${c.video ? `<figure><video src="${c.video.src}" poster="${c.video.poster}" controls muted playsinline preload="none" aria-label="${esc(c.video.label)}"></video><figcaption>${esc(c.video.caption)}</figcaption></figure>` : ''}
   <h3>${t.ui.caseArchitecture}</h3><figure><img src="${c.architecture.src}" alt="${esc(c.architecture.alt)}" loading="lazy"><figcaption>${esc(c.architecture.caption)}</figcaption></figure>
   <h3>${t.funciona}</h3><div class="caso-pontos">${c.points.map((p) => `<div><h4>${esc(p.title)}</h4><p>${esc(p.body)}</p></div>`).join('')}</div>
@@ -29,7 +29,7 @@ export function ligaCasos({ lenis }) {
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-caso]');
     if (b) { const c = todos.find((x) => x.slug === b.dataset.caso); if (!c) return; e.preventDefault(); clearTimeout(fim); f.innerHTML = folha(c); f.scrollTop = 0; if (!d.open) d.showModal(); d.setAttribute('aria-label', c.name); lenis.stop(); requestAnimationFrame(() => requestAnimationFrame(() => d.setAttribute('data-aberto', ''))); }
-    else if (e.target === d || e.target.closest('[data-fecha]')) fecha();
+    else if (e.target === d || e.target.closest('.caso [data-fecha]')) fecha();
   });
   d.addEventListener('cancel', (e) => { e.preventDefault(); fecha(); });
 }

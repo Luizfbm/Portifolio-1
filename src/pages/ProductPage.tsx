@@ -45,7 +45,7 @@ export default function ProductPage() {
                   />
                 </svg>
               </span>
-              {t.back}
+              <span className="varre varre--nav">{t.back}</span>
             </Link>
             <p className="case__context product-page__name">{product.name}</p>
             <h1 className="case__title">{product.promise}</h1>
@@ -100,7 +100,7 @@ export default function ProductPage() {
           <nav className="case__next" aria-label={ui.caseNextLabel}>
             <Link to={localePath(locale, `/cases/${firstCase.slug}`)}>
               <span className="meta">{ui.caseNext}</span>
-              <span className="case__next-name">{firstCase.name}</span>
+              <span className="case__next-name varre varre--nav">{firstCase.name}</span>
             </Link>
           </nav>
         </div>

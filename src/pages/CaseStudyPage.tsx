@@ -46,7 +46,7 @@ export default function CaseStudyPage() {
                   />
                 </svg>
               </span>
-              {t.caseBack}
+              <span className="varre varre--nav">{t.caseBack}</span>
             </Link>
             <p className="case__context meta">{study.context}</p>
             <h1 className="case__title">{study.headline}</h1>
@@ -69,7 +69,7 @@ export default function CaseStudyPage() {
           <nav className="case__next" aria-label={t.caseNextLabel}>
             <Link to={localePath(locale, `/cases/${next.slug}`)}>
               <span className="meta">{t.caseNext}</span>
-              <span className="case__next-name">{next.name}</span>
+              <span className="case__next-name varre varre--nav">{next.name}</span>
             </Link>
           </nav>
         </div>

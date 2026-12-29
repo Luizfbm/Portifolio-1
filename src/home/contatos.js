@@ -5,4 +5,4 @@ const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path 
 const itens = [['email', 'E-mail', pessoa.email, `mailto:${pessoa.email}`], ['github', 'GitHub', 'Luizfbm', pessoa.github.href], ['linkedin', 'LinkedIn', 'luizfilipedev', pessoa.linkedin.href], ['cv', t.cvCurto, 'PDF', site.cv]];
 /* Rodapé de uma linha só, encostado nas margens: e-mail à esquerda, ícones à direita. O meio da tela fica livre. */
 const [mail, ...redes] = itens;
-export const canais = () => `<div class="rodape"><a class="mail" href="${mail[3]}">${ic('email')}<span>${mail[2]}</span></a><ul>${redes.map(([k, n, , h]) => `<li><a href="${h}" target="_blank" rel="noopener" aria-label="${n}">${ic(k)}<span class="dica" aria-hidden="true">${n}</span></a></li>`).join('')}</ul></div>`;
+export const canais = () => `<div class="rodape"><a class="mail" href="${mail[3]}">${ic('email')}<span class="varre">${mail[2]}</span></a><ul>${redes.map(([k, n, , h]) => `<li><a href="${h}" target="_blank" rel="noopener" aria-label="${n}">${ic(k)}<span class="dica" aria-hidden="true">${n}</span></a></li>`).join('')}</ul></div>`;

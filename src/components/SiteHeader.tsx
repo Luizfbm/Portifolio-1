@@ -30,7 +30,7 @@ export function SiteHeader() {
   return (
     <header className="bar">
       <a className="bar__name" href={localePath(locale, '/')}>
-        Luiz Filipe Miranda
+        <span className="varre varre--nav">Luiz Filipe Miranda</span>
       </a>
       <button
         className="bar__toggle"
@@ -43,7 +43,7 @@ export function SiteHeader() {
       </button>
       <nav className="bar__nav" id="menu" aria-label={t.navLabel} onClick={() => setOpen(false)}>
         {items.map(([id, label]) => (
-          <a key={id} href={localePath(locale, `/#${id}`)}>
+          <a key={id} className="varre varre--nav" href={localePath(locale, `/#${id}`)}>
             {label}
           </a>
         ))}

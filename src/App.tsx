@@ -10,6 +10,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/pecas.css';
 import './styles/case.css';
+import './styles/varre.css';
 
 /**
  * Rota nova entra pelo topo; hash leva à seção depois que ela existe. A troca
