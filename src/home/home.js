@@ -14,7 +14,7 @@ import { criaChuva } from './chuva.js';
 import { canais } from './contatos.js';
 import { preparaVideos } from './videos.js';
 
-const retrato = () => `<figure class="retrato"><div data-gl="imagem"><img src="/assets/home/luiz-astro.webp" alt="${esc(t.retrato)}"></div>${assinatura()}</figure>`;
+const retrato = () => `<figure class="retrato"><div data-gl="imagem"><img src="/assets/home/luiz.webp" alt="${esc(t.retrato)}"></div>${assinatura()}</figure>`;
 // a separação de cor fica só na borda do tambor e no rastro do mouse, quase imperceptível
 const FRAG_TAMBOR = TAMBOR_F.replace('* 0.026 * b', '* 0.003 * b').replace('0.016 * b', '0.002 * b').replace('uVel * 0.0003', 'uVel * 0.00006').replace('d * m * 0.035', 'd * m * 0.01').replace('smoothstep(0.34, 0.95, abs(vA))', 'smoothstep(0.26, 0.72, abs(vA))').replace('smoothstep(0.35, 1.15, abs(vA))', 'smoothstep(0.26, 0.8, abs(vA))')
   /* o three não converte a cor de vídeo em shader próprio: sem isto o preto vira cinza */
