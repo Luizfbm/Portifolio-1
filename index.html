@@ -36,6 +36,44 @@
         background: #0d0e10;
       }
     </style>
+    <script>
+      /* Quem abre o site no meio de uma publicação pode pedir um arquivo que ainda não chegou e ver a tela vazia.
+         Aqui a página espera um pouco e recarrega, no máximo quatro vezes seguidas. */
+      (function () {
+        var chave = 'recargas', esperas = [1, 3, 6, 12], agendada = false;
+        function montada() { return document.querySelector('.pagina, #root > *'); }
+        function recarrega() {
+          /* página já montada fica como está: ninguém perde o lugar onde estava lendo */
+          if (agendada || montada()) return;
+          try {
+            var n = Number(sessionStorage.getItem(chave)) || 0;
+            if (n >= esperas.length) return;
+            sessionStorage.setItem(chave, n + 1);
+            agendada = true;
+            setTimeout(function () {
+              /* o Safari guarda a resposta errada e a usaria de novo: busca tudo outra vez antes de recarregar */
+              var urls = performance.getEntriesByType('resource').map(function (r) { return r.name; })
+                .concat(Array.from(document.querySelectorAll('script[src], link[href]'), function (el) { return el.src || el.href; }))
+                .filter(function (u, i, todas) { return /\/assets\/[^/]+\.(js|css)$/.test(u) && todas.indexOf(u) === i; });
+              var vai = function () { location.reload(); };
+              setTimeout(vai, 5000);
+              Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).then(function (x) { return x.text(); }).catch(function () {}); })).then(vai);
+            }, esperas[n] * 1000);
+          } catch (e) { /* sem como contar as tentativas, melhor não arriscar recarregar sem parar */ }
+        }
+        addEventListener('error', function (e) {
+          var el = e.target, url = el && (el.src || el.href);
+          if (url && /^(SCRIPT|LINK)$/.test(el.tagName) && url.indexOf('/assets/') > 0) recarrega();
+        }, true);
+        /* no Chrome, CSS que chega como página conta como carregado, só que vazio */
+        document.addEventListener('load', function (e) {
+          var el = e.target;
+          if (el && el.tagName === 'LINK' && el.rel === 'stylesheet' && el.href.indexOf('/assets/') > 0 && !(el.sheet && el.sheet.cssRules.length)) recarrega();
+        }, true);
+        addEventListener('vite:preloadError', recarrega);
+        setTimeout(function () { try { if (montada()) sessionStorage.removeItem(chave); } catch (e) {} }, 10000);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
