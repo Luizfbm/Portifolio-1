@@ -266,7 +266,8 @@ export function criarNucleo({ fundo, tinta, raio = 0.62, aberra = 1, cinza = 0, 
     if (!toque && !calmo) document.querySelectorAll('[data-rolo]').forEach((el) => rolos.push({ el }));
     dimensiona();
     let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(dimensiona, 120); });
-    new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(mede, 160); }).observe(document.body);
+    /* relógio próprio: com um só, girar o celular cancelava o dimensiona e a cena ficava esticada */
+    let espera2; new ResizeObserver(() => { clearTimeout(espera2); espera2 = setTimeout(mede, 160); }).observe(document.body);
     document.documentElement.classList.add('pronto');
     requestAnimationFrame(quadro);
   }
