@@ -5,7 +5,7 @@ import { pessoa, site, casos, produto, ferramentas, esc, t, idioma, caminho } fr
 import { lista, foto, imagem, abre, ligaCasos } from './painel.js';
 import { assinatura, ligaAssinatura } from './assinatura.js';
 import { criaBlocos } from './blocos.js';
-import { carregaLetra } from './letra.js';
+import { criaLetra } from './letra.js';
 import { ambiente, TAMBOR_V, TAMBOR_F } from './metal.js';
 import { pontos } from './formas.js';
 import { criaFundo } from './fundo.js';
@@ -57,9 +57,9 @@ async function monta() {
   if (renderer) {
     cena.environment = ambiente(renderer); cena.environmentIntensity = 0.95; renderer.toneMapping = THREE.NeutralToneMapping;
     /* hello world recebe quem chega; Luiz assina no fim */
-    /* a assinatura e os adesivos só aparecem no fim: baixam depois que a abertura está pronta, ou assim que a pessoa rolar */
+    /* a assinatura e os adesivos só aparecem no fim: ficam para depois que a abertura está pronta, ou assim que a pessoa rolar */
     const depois = new Promise((ok) => { setTimeout(ok, 3500); addEventListener('scroll', ok, { once: true, passive: true }); });
-    const saudacao = carregaLetra(cor, '/assets/home/hello.bin', 2600, true), rubrica = carregaLetra(cor, '/assets/home/luiz.bin', 5200, true, depois); cena.add(saudacao.grupo, rubrica.grupo);
+    const saudacao = criaLetra('hello'), rubrica = criaLetra('luiz', depois); cena.add(saudacao.grupo, rubrica.grupo);
     cena.add(new THREE.HemisphereLight(cor.ceu, cor.chao, 0.85)); const sol = new THREE.DirectionalLight('#ffffff', 1.9); sol.position.set(-0.6, 0.9, 0.9); cena.add(sol);
     const contra = new THREE.DirectionalLight(cor.realce, 1.1); contra.position.set(0.8, -0.2, -0.4); cena.add(contra); const luz = new THREE.PointLight(cor.realce, 0, 0, 0); cena.add(luz);
     const fundo = criaFundo(cena, casa), videos = preparaVideos(casos);
@@ -89,8 +89,9 @@ async function monta() {
       /* nome */
       const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + (mob ? (fim ? -b * V.h : y) : lado * g * V.h * 0.95); /* no celular a letra sobe junto com a página, sem encostar no título */
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
-      let larg = 0;
-      if (nome.visible) { larg = ola && emPe ? Math.min(V.w * 0.86, 480, vaga.alto * 1.2) : ola ? Math.min(V.w * (mob ? 0.78 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.74 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, pilha: ola && emPe, escala: larg / (ola ? (emPe ? 424 : 790) : 588) * (mob ? 1 : 1 + g * 0.2), tomba: -lado * g * (mob ? 0.35 : 0.9), ativo }); }
+      /* a palavra ocupa a largura da tela até onde o vão deixar */
+      const duas = ola && emPe, caixa = letra.medida(duas); let larg = 0, alt = 0;
+      if (nome.visible && caixa) { const k = Math.min((ola ? Math.min(V.w * (mob ? 0.86 : 0.8), V.h * 1.7) : Math.min(V.w * (mob ? 0.84 : 0.56), V.h * 1.2)) / caixa.w, vaga.alto * (mob ? 0.8 : ola ? 0.66 : 0.9) / caixa.h); larg = caixa.w * k; alt = caixa.h * k; letra.anda(est, { x: 0, y: ny, pilha: duas, escala: k * (mob ? 1 : 1 + g * 0.2), tomba: -lado * g * (mob ? 0.35 : 0.9), ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -127,7 +128,7 @@ async function monta() {
       if (m !== modo) { modo = m; desde = t; }
       const F = formas[m], cel = mob ? Math.min(V.w * 0.208, 100) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
-      if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.33 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
+      if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = larg / 2 - esc * (mob ? 5 : 1); oy = ny - alt / 2 - esc * (mob ? 8 : 6.5); rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
       else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * (mob ? 1 : 0.82); if (!mob) oy += V.h * 0.035; rot.x += 0.34; if (mob) vira(oy); }
       const desce = y - yAntes - empurrao, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y; empurrao = 0; daVez = m === 'capelo' ? cargos.length : k;
@@ -149,6 +150,7 @@ async function monta() {
       perto = ativo && !!F && noBloco(p.x, p.y);
       if (raiz._mao !== perto) { raiz._mao = perto; document.body.style.cursor = perto ? 'pointer' : ''; }
       v3.set(p.sx, p.sy, 0); B.anda(dt, { mouse: ativo ? v3 : null, raio: !mob ? 130 : m === 'seta' ? 46 : 84, forca: !mob ? 9000 : (m === 'seta' ? 3500 : 9000) * (1 - 0.85 * clamp(Math.abs(vel) / 5)), /* rolar por cima não desmonta; encostar e mexer, sim */ rigidez: m === 'tambor' || m === 'tunel' ? 160 : 58, atrito: m === 'tambor' || m === 'tunel' ? 16 : 9, girar: 0.02, base: F ? rot : null });
+      letra.fotografa(renderer, cena, n.camera);
     });
   }
   n.ganchos.quadro.push(({ y }) => (marca.style.transform = `translate3d(0,${(clamp(y / H) * 130).toFixed(1)}px,0)`));
