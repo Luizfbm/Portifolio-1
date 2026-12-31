@@ -169,3 +169,13 @@ html{-webkit-tap-highlight-color:transparent}a,button,[data-caso]{touch-action:m
 :root:not(.sem-gl) .abertura h1{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
 :root:not(.sem-gl) .cargo-pe{display:block;font-size:1.4rem;line-height:1.2;max-width:15ch;margin-bottom:18px;color:var(--tinta)}
 }
+/* experiência no celular: dois itens por emprego e o resto no "ver mais" */
+.mais{display:none}
+@media(max-width:820px),(max-height:500px){
+.feitos-itens{display:flex;flex-direction:column}.feitos-itens .extra{order:1;display:none}.feitos-itens.aberto .extra{display:list-item}
+.mais{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;color:var(--tinta);font:400 1rem/1.2 var(--pixel);letter-spacing:-.02em;text-transform:uppercase;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mais span{border-bottom:1px solid currentColor;padding-bottom:4px}
+.mais svg{width:12px;height:12px;fill:none;stroke:var(--cor);stroke-width:1.6}.mais .em-pe{transform-origin:center;transform-box:view-box;transition:transform 200ms cubic-bezier(.23,1,.32,1)}.mais[aria-expanded=true] .em-pe{transform:scaleY(0)}
+.cargo .feitos .pecas{margin-top:18px}
+}
+@media(prefers-reduced-motion:reduce){.mais .em-pe{transition:none}}

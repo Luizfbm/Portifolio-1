@@ -30,7 +30,7 @@ const html = () => `
 <section class="abertura" id="topo"><div class="g abre-topo"><p>${esc(t.cargo(pessoa.city))}</p>${site.heroProof.metrics.map((m) => `<p><strong>${esc(m.value)}</strong>${esc(m.label)}</p>`).join('')}</div>
  <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><p class="cargo-pe">${esc(t.cargo(pessoa.city))}</p><a class="cv varre" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
 <section class="quem g" id="quem">${retrato()}<div class="fala"><p class="pauta" data-rolo>${esc(frases[0])}</p><p class="pauta apagado" data-rolo>${esc(frases[1])} ${t.trajetoria}</p></div></section>
-<section class="exp" id="experiencia"><h2 data-gl="texto">${t.ui.sections.experiencia.title}</h2>${site.roles.map((r, i) => `<article class="cargo g" data-forma="${['servidor', 'celular', 'banco'][i]}"><div class="lado"><h3 class="cia">${esc(r.company.replace(' (Sistemas Online)', ''))}</h3><p class="fn">${esc(r.title)}</p><p>${esc(r.period)}</p></div><div class="feitos"><p class="pauta media apagado" data-rolo>${esc(r.summary)}</p><ul>${r.bullets.map((b) => `<li class="pauta media" data-rolo>${esc(b)}</li>`).join('')}</ul>${lista(r.stack, 'pecas')}</div></article>`).join('')}</section>
+<section class="exp" id="experiencia"><h2 data-gl="texto">${t.ui.sections.experiencia.title}</h2>${site.roles.map((r, i) => `<article class="cargo g" data-forma="${['servidor', 'celular', 'banco'][i]}"><div class="lado"><h3 class="cia">${esc(r.company.replace(' (Sistemas Online)', ''))}</h3><p class="fn">${esc(r.title)}</p><p>${esc(r.period)}</p></div><div class="feitos"><p class="pauta media apagado" data-rolo>${esc(r.summary)}</p><ul class="feitos-itens" id="feitos-${i}">${r.bullets.map((b, j) => `<li class="pauta media${r.fortes.includes(j) ? '' : ' extra'}" data-rolo>${esc(b)}</li>`).join('')}</ul><button class="mais aperta" type="button" aria-expanded="false" aria-controls="feitos-${i}" aria-label="${t.mais} (${r.bullets.length - r.fortes.length}): ${esc(r.company)}"><span>${t.mais} (${r.bullets.length - r.fortes.length})</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8"/><path class="em-pe" d="M6 2v8"/></svg></button>${lista(r.stack, 'pecas')}</div></article>`).join('')}</section>
 <section class="prod" id="produto"><h2 data-gl="texto">${t.fixa}</h2><div class="g">${foto(produto.cover.src, produto.cover.alt, 'class="larga" tabindex="0"')}</div>
  <div class="g fixa-pe"><p class="promessa">${esc(produto.promise)}</p><div><p class="pauta media" data-rolo>${esc(produto.pitch)}</p><div class="botoes"><button class="bt cheio aperta" ${abre('fixa')}>${t.ui.product.howBuilt}</button><a class="bt aperta" href="${caminho(produto.path)}">${t.ui.product.seePage}</a><a class="bt aperta" href="${produto.cta.href}">${esc(produto.cta.label)}</a></div></div></div></section>
 <section class="tambor" id="cases"><div class="tambor-fixo">${casos.map((c) => `<div class="so-celular">${c.video ? `<video class="rolo-video" poster="${c.video.poster}" data-src="${c.video.src}" muted loop playsinline preload="none" aria-label="${esc(c.video.label)}"></video>` : foto(imagem(c), c.screens[0].alt)}</div><article class="ficha g"><h3>${esc(c.name)}</h3><div class="diz"><p>${esc(c.headline)}</p><p class="cor2">${c.stack.slice(0, 5).map(esc).join(', ')}</p></div><button class="bt cheio aperta" ${abre(c.slug)}>${t.porDentro}</button></article>`).join('')}</div></section>
@@ -67,6 +67,8 @@ async function monta() {
     const N = Math.max(...Object.values(formas).map((f) => f.length)), B = criaBlocos(N, { tinta: cor.bloco, cor: cor.realce, redondo: true }); cena.add(B.malha);
     B.lista.forEach((q) => { q.x = (Math.random() - 0.5) * V.w * 1.4; q.y = (Math.random() - 0.5) * V.h * 1.4; q.z = -300 * Math.random(); q.chega = true; });
     const carrega = new THREE.TextureLoader(), paineis = casos.map((c, i) => { const U = { uSobe: { value: 0 }, uGiro: { value: 2 }, uR: { value: 600 }, uTam: { value: new THREE.Vector2(900, 560) }, uMapa: { value: null }, uVideo: { value: 0 }, uEntra: { value: 1 }, uVel: { value: 0 }, uForca: { value: 0 }, uMouse: { value: new THREE.Vector2(0.5, 0.5) } }, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 48), new THREE.ShaderMaterial({ vertexShader: VERT_TAMBOR, fragmentShader: FRAG_TAMBOR, uniforms: U, side: 2, transparent: true })); m.frustumCulled = false; m.visible = false; cena.add(m); return { m, U, i }; });
+    /* o "ver mais" empurra a página: a peça de um emprego mais abaixo desce junto, sem atravessar o texto */
+    let empurrao = 0, daVez = -1; exp.addEventListener('empurra', (e) => { if (daVez > cargos.indexOf(e.target)) empurrao += e.detail; });
     const raiz = document.documentElement; let yAntes = scrollY, carregou = false, corre = 0, pulo = null, perto = false, modo = '', desde = -9;
     const tun = new THREE.Group(); cena.add(tun); tun.visible = false;
     const placas = site.stackGroups.flatMap((g) => g.items).map((s, i, a) => { const { t, r } = placa(s), m = new THREE.Mesh(new THREE.PlaneGeometry(r * 58, 58), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); m.renderOrder = 4; tun.add(m); return { m, a: i * 2.399, r: 300 + (i % 4) * 60, z: i * (4800 / a.length) }; });
@@ -128,7 +130,7 @@ async function monta() {
       if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.33 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
       else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * (mob ? 1 : 0.82); if (!mob) oy += V.h * 0.035; rot.x += 0.34; if (mob) vira(oy); }
-      const desce = y - yAntes, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y;
+      const desce = y - yAntes - empurrao, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y; empurrao = 0; daVez = m === 'capelo' ? cargos.length : k;
       B.lista.forEach((q, i) => {
         if (mob && !calmo) {
           /* a forma anda junto com a página, sem ficar para trás, e troca de lugar encolhida, sem atravessar o texto */
@@ -164,11 +166,26 @@ function ligaMenu({ lenis }) {
   ESTREITO.addEventListener('change', (e) => { if (!e.matches && raiz.classList.contains('menu-aberto')) muda(false); });
 }
 
+/** No celular cada emprego mostra dois itens; o resto abre no "ver mais". No computador o CSS deixa tudo à vista. */
+function ligaMais({ lenis }) {
+  document.querySelectorAll('.mais').forEach((b) => {
+    const itens = document.getElementById(b.getAttribute('aria-controls')), frase = b.querySelector('span'), fechado = frase.textContent, dono = b.closest('.cargo').querySelector('.cia').textContent;
+    b.addEventListener('click', () => {
+      const abre = b.getAttribute('aria-expanded') !== 'true', antes = b.getBoundingClientRect().top, cargo = b.closest('.cargo'), alto = cargo.offsetHeight;
+      itens.classList.toggle('aberto', abre); b.setAttribute('aria-expanded', abre); frase.textContent = abre ? t.menos : fechado; b.setAttribute('aria-label', `${frase.textContent}: ${dono}`);
+      cargo.dispatchEvent(new CustomEvent('empurra', { bubbles: true, detail: cargo.offsetHeight - alto }));
+      /* ao fechar, o botão continua embaixo do dedo, em vez de a página pular para o próximo emprego */
+      if (!abre) lenis.scrollTo(scrollY + b.getBoundingClientRect().top - antes, { immediate: true, force: true });
+      else if (!calmo) itens.querySelectorAll('.extra').forEach((li, i) => li.animate([{ opacity: 0, transform: 'translateY(10px)' }, {}], { duration: 260, delay: i * 45, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
+    });
+  });
+}
+
 /** Entrada da home. Fora dela (cases, Fixa, Toolbox) quem manda é o app em React; ir e voltar é navegação normal. */
 export async function abreHome() {
   const aqui = location.pathname;
   history.scrollRestoration = 'manual'; if (document.referrer.startsWith(location.origin)) document.documentElement.classList.add('de-dentro'); document.title = t.ui.title; document.documentElement.lang = t.ui.htmlLang;
-  const n = await monta(); ligaCasos(n); ligaMenu(n);
+  const n = await monta(); ligaCasos(n); ligaMenu(n); ligaMais(n);
   const alvo = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
   if (alvo) n.lenis.scrollTo(alvo, { immediate: true, force: true });
   /* o voltar do navegador pode trocar só o endereço, sem carregar a outra página */
