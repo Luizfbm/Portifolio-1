@@ -28,7 +28,7 @@ const html = () => `
 <nav class="nav g" aria-label="${esc(t.ui.navLabel)}"><a href="#topo"><span class="varre varre--nav">Luiz Filipe Miranda</span></a><span></span><button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" data-fecha="${t.ui.close}">Menu</button><div class="itens" id="menu"><a class="varre varre--nav" href="#experiencia">${t.ui.nav.experiencia}</a><a class="varre varre--nav" href="#cases">${t.ui.nav.cases}</a><a class="varre varre--nav" href="#stack">${t.ui.nav.stack}</a><a class="varre varre--nav" href="#contato">${t.ui.nav.contato}</a><a class="troca varre varre--nav" href="${idioma === 'pt' ? '/en' : '/'}" hreflang="${idioma === 'pt' ? 'en' : 'pt-BR'}" lang="${idioma === 'pt' ? 'en' : 'pt-BR'}" aria-label="${esc(t.ui.switchLabel)}">${idioma === 'pt' ? 'EN' : 'PT'}</a></div></nav><div class="trilha" aria-hidden="true"><i></i></div>
 <main class="pagina" id="conteudo">
 <section class="abertura" id="topo"><div class="g abre-topo"><p>${esc(t.cargo(pessoa.city))}</p>${site.heroProof.metrics.map((m) => `<p><strong>${esc(m.value)}</strong>${esc(m.label)}</p>`).join('')}</div>
- <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><a class="cv varre" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
+ <div class="g abre-pe"><h1 data-gl="texto">${esc(t.titulo)}</h1><p class="cargo-pe">${esc(t.cargo(pessoa.city))}</p><a class="cv varre" href="${site.cv}" target="_blank" rel="noopener"><span>${t.cv}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M4 2.5h5.5V8"/></svg></a></div></section>
 <section class="quem g" id="quem">${retrato()}<div class="fala"><p class="pauta" data-rolo>${esc(frases[0])}</p><p class="pauta apagado" data-rolo>${esc(frases[1])} ${t.trajetoria}</p></div></section>
 <section class="exp" id="experiencia"><h2 data-gl="texto">${t.ui.sections.experiencia.title}</h2>${site.roles.map((r, i) => `<article class="cargo g" data-forma="${['servidor', 'celular', 'banco'][i]}"><div class="lado"><h3 class="cia">${esc(r.company.replace(' (Sistemas Online)', ''))}</h3><p class="fn">${esc(r.title)}</p><p>${esc(r.period)}</p></div><div class="feitos"><p class="pauta media apagado" data-rolo>${esc(r.summary)}</p><ul>${r.bullets.map((b) => `<li class="pauta media" data-rolo>${esc(b)}</li>`).join('')}</ul>${lista(r.stack, 'pecas')}</div></article>`).join('')}</section>
 <section class="prod" id="produto"><h2 data-gl="texto">${t.fixa}</h2><div class="g">${foto(produto.cover.src, produto.cover.alt, 'class="larga" tabindex="0"')}</div>
@@ -51,7 +51,7 @@ async function monta() {
   const { est, V, cena, renderer } = n, $ = (s) => document.querySelector(s), tambor = $('.tambor'), fichas = [...document.querySelectorAll('.ficha')], tunel = $('.tunel'), contato = $('.contato'), marca = $('.trilha i'), tit = tunel.querySelector('h2'), exp = $('.exp'), cargos = [...document.querySelectorAll('.cargo')], escolas = $('.escolas'), lados = [...document.querySelectorAll('.cargo .lado')], topoTexto = $('.abre-topo');
   let H = 1, Y = {}; n.ganchos.mede.push(() => { const y = (e) => { const b = e.getBoundingClientRect(); return { y: b.top + scrollY, h: b.height }; }; H = document.documentElement.scrollHeight - V.h; Y = { contato: y(contato), exp: y(exp), cargos: cargos.map(y), escolas: y(escolas), prod: y($('.prod')) };
     /* a letra mora no vão entre o texto de cima e o título, em qualquer tela */
-    const vao = (s) => { const a = $(`${s} > .g`).lastElementChild.getBoundingClientRect().bottom, c = $(`${s} .abre-pe`).getBoundingClientRect().top, o = $(s).getBoundingClientRect().top; return { meio: (a + c) / 2 - o, alto: c - a }; }; Y.vaos = [vao('.abertura'), vao('.contato')]; });
+    const vao = (s) => { const o = $(s).getBoundingClientRect().top, u = $(`${s} > .g`).lastElementChild, a = u.getClientRects().length ? u.getBoundingClientRect().bottom : o + 64 /* sem texto em cima, o vão começa embaixo do menu */, c = $(`${s} .abre-pe`).getBoundingClientRect().top; return { meio: (a + c) / 2 - o, alto: c - a }; }; Y.vaos = [vao('.abertura'), vao('.contato')]; });
   await document.fonts.load('600 92px "Archivo Variable"');
 
   if (renderer) {
@@ -81,14 +81,14 @@ async function monta() {
     tambor.addEventListener('click', (e) => { if (!ESTREITO.matches || DEITADO.matches || e.target.closest('a,button')) return; const f = fichas.find((q) => +q.style.opacity > 0.5); if (f && e.clientY < f.getBoundingClientRect().top) f.querySelector('button').click(); });
     addEventListener('click', (e) => { if (e.target.closest('a,button,img,dialog')) return; const x = e.clientX - V.w / 2, y = V.h / 2 - e.clientY; if (noBloco(x, y)) pulo = { x, y }; });
     n.ganchos.quadro.push(({ y, t, dt, vel, ponteiro: p }) => {
-      const mob = ESTREITO.matches, ativo = p.dentro && !calmo;
+      const mob = ESTREITO.matches, emPe = mob && !DEITADO.matches, ativo = p.dentro && !calmo;
       luz.position.set(p.sx, p.sy, 260); luz.intensity = amortece(luz.intensity, ativo ? 1.1 : 0, 5, dt);
       let naSala = 0, tom = casa;
       /* nome */
       const fim = Y.contato.y - y < V.h * 1.1, b = fim ? clamp((Y.contato.y - y) / V.h) : clamp(y / (V.h * 0.95)), g = suave(b), lado = fim ? -1 : 1, vaga = Y.vaos[fim ? 1 : 0], ny = V.h / 2 - vaga.meio + (fim ? Math.max(0, y - Y.contato.y) : 0) + (mob ? (fim ? -b * V.h : y) : lado * g * V.h * 0.95); /* no celular a letra sobe junto com a página, sem encostar no título */
       const ola = !fim, letra = ola ? saudacao : rubrica, nome = letra.grupo; (ola ? rubrica : saudacao).grupo.visible = false; nome.visible = b < 0.999;
       let larg = 0;
-      if (nome.visible) { larg = ola ? Math.min(V.w * (mob ? 0.78 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.74 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, escala: larg / (ola ? 790 : 588) * (mob ? 1 : 1 + g * 0.2), tomba: -lado * g * (mob ? 0.35 : 0.9), ativo }); }
+      if (nome.visible) { larg = ola && emPe ? Math.min(V.w * 0.86, 480, vaga.alto * 1.2) : ola ? Math.min(V.w * (mob ? 0.78 : 0.61), V.h * 1.36, vaga.alto * 2.4) : Math.min(V.w * (mob ? 0.74 : 0.53), V.h * 1.04, vaga.alto * (mob ? 1.45 : 1.65)); letra.anda(est, { x: 0, y: ny, pilha: ola && emPe, escala: larg / (ola ? (emPe ? 424 : 790) : 588) * (mob ? 1 : 1 + g * 0.2), tomba: -lado * g * (mob ? 0.35 : 0.9), ativo }); }
 
       /* o cetim só existe na abertura e no contato; no meio da página é preto e quieto */
       const cetim = suave(clamp(1 - (fim ? Y.contato.y - y : y) / (V.h * 0.85))); 
@@ -125,7 +125,7 @@ async function monta() {
       if (m !== modo) { modo = m; desde = t; }
       const F = formas[m], cel = mob ? Math.min(V.w * 0.208, 100) / (F ? tamanho[m] : 10) : Math.min(est.col * 0.62 / 15, V.h * 0.021);
       let ox = 0, oy = 0, esc = cel; rot.set(0.2 + (calmo ? 0 : -p.sy / V.h * 0.4), -0.45 + (calmo ? 0 : p.sx / V.w * 0.8 ), 0);
-      if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.11 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
+      if (m === 'seta') { esc = mob ? 4.2 : clamp(V.h * 0.0085, 5, 10); ox = mob && !lista ? larg * 0.4 : larg / 2 + esc * 7.5; oy = mob && !lista ? ny - larg * 0.33 - 8 - esc * 5.5 : ny - larg * 0.13; rot.set(calmo ? 0.15 : 0.15 - p.sy / V.h * 0.4, calmo ? 0.3 : 0.3 + p.sx / V.w * 0.6, 0); }
       else if (k >= 0) { const rl = lados[k].getBoundingClientRect(); ox = mob ? 0 : -V.w / 2 + est.m + est.col * 0.42; oy = mob ? V.h / 2 - (rl.top + 118) : V.h / 2 - (rl.bottom - V.h * 0.19); if (mob) vira(oy); }
       else if (m === 'capelo') { ox = mob ? 0 : V.w / 2 - est.m - est.col * 0.45; oy = V.h / 2 - (Y.escolas.y - y + (mob ? 118 : V.h * 0.13)); esc = cel * (mob ? 1 : 0.82); if (!mob) oy += V.h * 0.035; rot.x += 0.34; if (mob) vira(oy); }
       const desce = y - yAntes, naMao = mob && (k >= 0 || m === 'capelo'); yAntes = y;
