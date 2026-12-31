@@ -17,6 +17,8 @@ export type Role = {
   current?: boolean;
   summary: string;
   bullets: string[];
+  /** Posição dos dois itens que ficam à vista no celular; os outros abrem no "ver mais". */
+  fortes: [number, number];
   stack: string[];
 };
 
@@ -71,6 +73,7 @@ const pt: SiteContent = {
         'Orquestrador em Node e PostgreSQL com Evolution API e painel em Next.js para o atendimento interno no WhatsApp.',
         'Integração com TOTVS RM por DataServer e REST/SOAP TBC.'
       ],
+      fortes: [1, 2],
       stack: ['C#', 'NestJS', 'SQL', 'Docker', 'Next.js', 'React', 'TypeScript', 'Tailwind']
     },
     {
@@ -85,6 +88,7 @@ const pt: SiteContent = {
         'A desistência na compra de apps novos caiu 30%.',
         'Publiquei mais de 30 aplicativos white-label para iOS e Android.'
       ],
+      fortes: [0, 2],
       stack: ['React Native', 'TypeScript', 'Node.js', 'EAS', 'GitHub Actions']
     },
     {
@@ -97,6 +101,7 @@ const pt: SiteContent = {
         'Atuei em fluxos usados por 3,5 milhões de estudantes.',
         'Corrigi consultas, telas e integrações em MySQL e AWS, priorizando performance e consistência dos dados.'
       ],
+      fortes: [1, 2],
       stack: ['PHP', 'JavaScript', 'MySQL', 'AWS']
     }
   ],
@@ -174,6 +179,7 @@ const en: SiteContent = {
         'Node and PostgreSQL orchestrator with Evolution API and a Next.js panel for internal support over WhatsApp.',
         'TOTVS RM integration through DataServer and REST/SOAP TBC.'
       ],
+      fortes: [1, 2],
       stack: ['C#', 'NestJS', 'SQL', 'Docker', 'Next.js', 'React', 'TypeScript', 'Tailwind']
     },
     {
@@ -188,6 +194,7 @@ const en: SiteContent = {
         'Drop-off when buying new apps fell 30%.',
         'Shipped more than 30 white-label apps for iOS and Android.'
       ],
+      fortes: [0, 2],
       stack: ['React Native', 'TypeScript', 'Node.js', 'EAS', 'GitHub Actions']
     },
     {
@@ -200,6 +207,7 @@ const en: SiteContent = {
         'Worked on flows used by 3.5 million students.',
         'Fixed queries, screens and integrations on MySQL and AWS, focusing on performance and data consistency.'
       ],
+      fortes: [1, 2],
       stack: ['PHP', 'JavaScript', 'MySQL', 'AWS']
     }
   ],
